@@ -71,14 +71,39 @@ class VideoReviewGateTests(unittest.TestCase):
         entry=real_fixture();entry['poster']['sourceVideoSha256']='a'*64
         with self.assertRaises(AssertionError):validate_entry(entry)
 
-    def test_owner_policy_keeps_the_ten_requested_separate_from_five_delivered(self):
+    def test_owner_policy_completes_the_same_ten_without_starting_another_batch(self):
         policy=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['productionPolicy']
         self.assertEqual((policy['version'],policy['origin'],policy['tool']),('4.1','filmed','FFmpeg'))
         self.assertIs(policy['aiGenerationAllowed'],False)
         self.assertEqual(policy['durationMode'],'complete-natural-movement');self.assertNotIn('duration',policy);self.assertNotIn('frames',policy)
-        self.assertEqual(set(policy['authorizedBatch']),{'Side_Bridge','Australian_Rows','L_Sit','Pistol_Squat','Pike_Pushups'})
-        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(10,5,5))
-        self.assertIn('remaining22',policy['scope']);self.assertIn('BLOCKED',policy['scope'])
+        self.assertEqual(set(policy['authorizedBatch']),{'Side_Bridge','Australian_Rows','L_Sit','Pistol_Squat','Pike_Pushups','Tuck_Front_Lever','Hip_Circles_prone','Kneeling_Forearm_Stretch','Toes_to_Bar','Chinups'})
+        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(10,10,0))
+        self.assertIn('remaining17',policy['scope']);self.assertIn('same requested ten',policy['scope'])
+
+    def test_vimeo_by3_binds_public_source_license_rendition_and_author(self):
+        entries=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries']
+        for good in [e for e in entries if e['license']=='CC BY 3.0']:
+            self.assertIn('INTERNAL REVIEW',validate_entry(good))
+            for key,value in [('sourcePage',good['sourcePage']+'?redirect=other'),('sourcePage',good['sourcePage'].replace('vimeo.com','vimeo.com.evil.test')),('sourceFile','https://player.vimeo.com/video/999999999'),('licenseUrl','https://creativecommons.org/licenses/by-nc/3.0/'),('author','Other')]:
+                entry=copy.deepcopy(good);entry[key]=value
+                with self.assertRaises(AssertionError):validate_entry(entry)
+            for key,value in [('publicView',False),('publicEmbed',False),('passwordLocked',True),('sourceSha256','0'*64),('sourceBytes',1),('clipId','999999999'),('provider','Other'),('acquisition','unknown')]:
+                entry=copy.deepcopy(good);entry['sourceMetadataSnapshot'][key]=value
+                with self.assertRaises(AssertionError):validate_entry(entry)
+            if good['sourceMetadataSnapshot']['acquisition']=='public-unencrypted-hls-remux':
+                entry=copy.deepcopy(good);entry['sourceMetadataSnapshot']['encrypted']=True
+                with self.assertRaises(AssertionError):validate_entry(entry)
+
+    def test_bounded_static_phase_cannot_admit_incomplete_dynamic_repetition(self):
+        entries=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries']
+        wrist=next(e for e in entries if e['exerciseId']=='Kneeling_Forearm_Stretch')
+        self.assertIs(wrist['visualStandard']['motion']['fullMovement'],False)
+        self.assertIn('INTERNAL REVIEW',validate_entry(wrist))
+        for id in ['Chinups','Toes_to_Bar','Tuck_Front_Lever']:
+            entry=copy.deepcopy(next(e for e in entries if e['exerciseId']==id))
+            entry['visualStandard']['motion'].update(fullMovement=False,phase='stretch-entry-and-hold',exitShown=False)
+            entry['review']['phaseLimitation']='Not a complete movement'
+            with self.assertRaises(AssertionError):validate_entry(entry)
 
     def test_dvids_requires_exact_official_asset_public_domain_and_mandatory_notice(self):
         good=next(e for e in json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries'] if e['license']=='Public domain (U.S. Government)')

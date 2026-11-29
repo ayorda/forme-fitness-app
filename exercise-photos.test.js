@@ -222,7 +222,8 @@ test('the owner-approved Tuck image binds the selected original and preserves al
  const entry=manifest.entries.find(e=>e.kind==='exercise'&&e.id===tuck.id),photo=context.window.FORME_EXERCISE_PHOTOS.get(tuck.id);
  assert.equal(entry.review.receipt,'qa/exercise-image-selection-v7.json');assert.equal(entry.review.generation,tuck.generation.jobId);
  assert.equal(entry.review.sourceSha256,tuck.sourceSha256);assert.equal(photo.created,'2026-11-27');
- assert.deepEqual(JSON.parse(JSON.stringify(context.window.FORME_DATA.exercises.find(e=>e.id===tuck.id))),tuck.catalogue);
+ const {demoVideo,...catalogue}=JSON.parse(JSON.stringify(context.window.FORME_DATA.exercises.find(e=>e.id===tuck.id)));
+ assert.deepEqual(catalogue,tuck.catalogue);assert.equal(demoVideo.src,'media/exercise-videos/tuck-front-lever-real-v1.mp4');
  const sw=fs.readFileSync('service-worker.js','utf8'),assets=sw.match(/const ASSETS = (\[[^;]+\]);/)[1];
  for(const [size,width,path] of [['mobile',480,photo.small],['desktop',960,photo.large]]){
   assert.equal(path,`media/exercises/Tuck_Front_Lever-nano-v7-${width}.webp`);

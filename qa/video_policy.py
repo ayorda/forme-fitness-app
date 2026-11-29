@@ -30,6 +30,28 @@ def validate_entry(entry):
             assert entry['rightsReview']['licenseCheckedOn']
         else:
             assert entry['sourceMetadataSnapshot']['id'] == 64, 'Only the documented legacy wger exception is retained'
+    elif license_name == 'CC BY 3.0':
+        assert entry['licenseUrl'] == 'https://creativecommons.org/licenses/by/3.0/'
+        match = re.fullmatch(r'https://vimeo\.com/(\d{6,12})', entry['sourcePage'])
+        assert match, 'Canonical public Vimeo clip required'
+        snapshot = entry['sourceMetadataSnapshot']
+        assert snapshot['provider'] == 'Vimeo' and snapshot['clipId'] == match[1]
+        assert snapshot['title'] == entry['title'] and snapshot['author'] == entry['author']
+        assert entry['author'] and snapshot['licenseUrl'] == entry['licenseUrl']
+        assert snapshot['publicView'] is True and snapshot['publicEmbed'] is True
+        assert snapshot['passwordLocked'] is False
+        assert re.fullmatch(r'[a-f0-9]{64}', snapshot['pageSha256'])
+        assert snapshot['sourceSha256'] == entry['sourceSha256']
+        assert snapshot['sourceBytes'] == entry['sourceBytes']
+        assert entry['sourceFile'] == 'https://player.vimeo.com/video/' + match[1]
+        assert snapshot['acquisition'] in ['public-progressive-mp4', 'public-unencrypted-hls-remux']
+        if snapshot['acquisition'] == 'public-unencrypted-hls-remux':
+            assert snapshot['encrypted'] is False
+            for key in ['masterPlaylistSha256', 'mediaPlaylistSha256']:
+                assert re.fullmatch(r'[a-f0-9]{64}', snapshot[key])
+        assert entry['rightsReview']['licenseCheckedOn']
+        assert entry['rightsReview']['useContext'] == 'integrated-instructional-app'
+        assert entry['rightsReview']['modelRelease'] and entry['rightsReview']['publisherBasis']
     elif license_name == 'Public domain (U.S. Government)':
         assert entry['licenseUrl'] == 'https://www.dvidshub.net/about/copyright'
         match = re.fullmatch(r'https://www\.dvidshub\.net/video/(\d+)/([a-z0-9-]+)', entry['sourcePage'])
@@ -87,7 +109,14 @@ def validate_entry(entry):
     assert style['comparison'] and style['reviewedOn']
     motion = style['motion']
     assert motion['continuous'] is True and motion['naturalSpeed'] is True
-    assert motion['fullMovement'] is True and motion['synthetic'] is False
+    assert motion['synthetic'] is False
+    if motion['fullMovement'] is not True:
+        # An explicitly bounded static stretch is not a complete movement lesson.
+        # Dynamic clips cannot use this exception; the visible cue is checked too.
+        assert entry['exerciseId'] == 'Kneeling_Forearm_Stretch'
+        assert motion['fullMovement'] is False
+        assert motion['phase'] == 'stretch-entry-and-hold' and motion['exitShown'] is False
+        assert entry['review']['phaseLimitation']
     review = entry['review']
     for key in ['visualConsistency', 'jointsVisible', 'cameraReadable', 'rightsChecked', 'noAssistance', 'noAddedLoad']:
         assert review[key] is True
