@@ -71,14 +71,35 @@ class VideoReviewGateTests(unittest.TestCase):
         entry=real_fixture();entry['poster']['sourceVideoSha256']='a'*64
         with self.assertRaises(AssertionError):validate_entry(entry)
 
-    def test_owner_policy_completes_the_same_ten_without_starting_another_batch(self):
+    def test_owner_policy_keeps_new_requested_five_partial_without_recounting_old_ten(self):
         policy=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['productionPolicy']
         self.assertEqual((policy['version'],policy['origin'],policy['tool']),('4.1','filmed','FFmpeg'))
         self.assertIs(policy['aiGenerationAllowed'],False)
         self.assertEqual(policy['durationMode'],'complete-natural-movement');self.assertNotIn('duration',policy);self.assertNotIn('frames',policy)
-        self.assertEqual(set(policy['authorizedBatch']),{'Side_Bridge','Australian_Rows','L_Sit','Pistol_Squat','Pike_Pushups','Tuck_Front_Lever','Hip_Circles_prone','Kneeling_Forearm_Stretch','Toes_to_Bar','Chinups'})
-        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(10,10,0))
-        self.assertIn('remaining17',policy['scope']);self.assertIn('same requested ten',policy['scope'])
+        self.assertEqual(set(policy['authorizedBatch']),{'Spinal_Stretch','Standing_Hip_Circles'})
+        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(5,2,3))
+        self.assertIn('15 active exercises',policy['scope']);self.assertIn('3 remain source-blocked',policy['scope'])
+
+    def test_bounded_hls_requires_consecutive_verified_original_fragments(self):
+        good=next(e for e in json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries'] if e['sourceMetadataSnapshot'].get('boundedSource'))
+        self.assertIn('INTERNAL REVIEW',validate_entry(good))
+        for key,value in [('boundedSource',False),('initSha256','unknown'),('sourceGlobalStart',True),('sourceGlobalEnd',0),('sourceFragments',[])]:
+            entry=copy.deepcopy(good);entry['sourceMetadataSnapshot'][key]=value
+            with self.assertRaises(AssertionError):validate_entry(entry)
+        for key,value in [('globalStart',0),('duration',0),('bytes',False),('sha256','unknown')]:
+            entry=copy.deepcopy(good);entry['sourceMetadataSnapshot']['sourceFragments'][1][key]=value
+            with self.assertRaises(AssertionError):validate_entry(entry)
+        entry=copy.deepcopy(good);entry['sourceMetadataSnapshot']['sourceFragments'][0]['downloadUrl']='https://example.test/private'
+        with self.assertRaises(AssertionError):validate_entry(entry)
+
+    def test_bounded_hls_cannot_claim_an_interval_outside_the_actual_source(self):
+        good=next(e for e in json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries'] if e['sourceMetadataSnapshot'].get('boundedSource'))
+        for start in [-1,float('nan'),99999]:
+            entry=copy.deepcopy(good);entry['trimStart']=start
+            with self.assertRaises(AssertionError):validate_entry(entry)
+        entry=copy.deepcopy(good)
+        next(s for s in entry['sourceProbe']['streams'] if s['codec_type']=='video')['duration']='99999'
+        with self.assertRaises(AssertionError):validate_entry(entry)
 
     def test_vimeo_by3_binds_public_source_license_rendition_and_author(self):
         entries=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries']

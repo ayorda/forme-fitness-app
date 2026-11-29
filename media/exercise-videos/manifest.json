@@ -8848,6 +8848,675 @@
         "ssim": 0.98818,
         "vmaf": "Not measured."
       }
+    },
+    {
+      "exerciseId": "Spinal_Stretch",
+      "title": "The Overcome Neck & Back Pain Video Companion",
+      "origin": "filmed",
+      "author": "Kit Laughlin",
+      "sourcePage": "https://vimeo.com/522159854",
+      "sourceMetadata": "https://vimeo.com/522159854",
+      "sourceMetadataSnapshot": {
+        "provider": "Vimeo",
+        "clipId": "522159854",
+        "title": "The Overcome Neck & Back Pain Video Companion",
+        "author": "Kit Laughlin",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "publicView": true,
+        "publicEmbed": true,
+        "passwordLocked": false,
+        "pageSha256": "916a14c96461b2e38f5d9fc7d27937e52bf1cf071f2cc2a907c12a0c277af084",
+        "sourceSha256": "9798a8ecb6d0a1eeef3f8447c94edba9e85ac614b89794b7ab8ab9f70e773604",
+        "sourceBytes": 6752922,
+        "renditionWidth": 854,
+        "renditionHeight": 480,
+        "acquisition": "public-unencrypted-hls-remux",
+        "downloadUiEnabled": true,
+        "licensePolicy": "https://help.vimeo.com/hc/en-us/articles/12427652203153-About-Creative-Commons-licenses",
+        "boundedSource": true,
+        "sourceGlobalStart": 3495.4919999999765,
+        "sourceGlobalEnd": 3585.5819999999744,
+        "initSha256": "4255805bc7e30b28fbc3cac51f8de2d26af7a0ae9531a4def4a5aca110984ec3",
+        "sourceFragments": [
+          {
+            "globalStart": 3495.4919999999765,
+            "duration": 6.006,
+            "bytes": 441925,
+            "sha256": "7bc51192697ddfa161d9446cb2366b1584b4ba5887ea0c886844a35d7a252e22"
+          },
+          {
+            "globalStart": 3501.4979999999764,
+            "duration": 6.006,
+            "bytes": 449266,
+            "sha256": "b36dbbef92e5ae514b7ceca5b7a941404fece7cec2ce1ae62f21a172d0c23de5"
+          },
+          {
+            "globalStart": 3507.5039999999763,
+            "duration": 6.006,
+            "bytes": 391748,
+            "sha256": "bfb593fe59cef3491020cf0954ae7055d26820b6be3d0c9eb04a36c8c0692292"
+          },
+          {
+            "globalStart": 3513.509999999976,
+            "duration": 6.006,
+            "bytes": 426034,
+            "sha256": "f8b563e3c0c52c53782d43b34588065ccb4fcec0620d85e986de084db370da9e"
+          },
+          {
+            "globalStart": 3519.515999999976,
+            "duration": 6.006,
+            "bytes": 507385,
+            "sha256": "772b3e41513d5d6dd3534c49b8f59b700fb7e0c420f169c9eebddefb4f4a929b"
+          },
+          {
+            "globalStart": 3525.521999999976,
+            "duration": 6.006,
+            "bytes": 448488,
+            "sha256": "37b4deee39b3213e2a1eab0a376bb01cfb392dccd9639814f52b311240a37411"
+          },
+          {
+            "globalStart": 3531.5279999999757,
+            "duration": 6.006,
+            "bytes": 413944,
+            "sha256": "de90ad6674ab7f0dc2c2de9eb6800447dc8b5f486acc036cfd2f319d36ed0193"
+          },
+          {
+            "globalStart": 3537.5339999999755,
+            "duration": 6.006,
+            "bytes": 389908,
+            "sha256": "3389267514a43b5d6bdac925d6c9dfadac8903bd081a9f6363713739d702d3d4"
+          },
+          {
+            "globalStart": 3543.5399999999754,
+            "duration": 6.006,
+            "bytes": 392233,
+            "sha256": "cc8a3b49d3b25b6209e8908d094f1a76b157cf5788f6c1b0201e866a105e697a"
+          },
+          {
+            "globalStart": 3549.5459999999753,
+            "duration": 6.006,
+            "bytes": 393635,
+            "sha256": "d183e25aa45ad02b086fb7b43359c3d83d9326d919ea3aa549489ec91b0b12ec"
+          },
+          {
+            "globalStart": 3555.551999999975,
+            "duration": 6.006,
+            "bytes": 404631,
+            "sha256": "55e7fe31f3db7f59b84b7d06f80bcd97c993f8364cdf670eee5013abf8eda4c4"
+          },
+          {
+            "globalStart": 3561.557999999975,
+            "duration": 6.006,
+            "bytes": 414482,
+            "sha256": "0f19e4c1f80b2264fae7b45a51a52cd3b4a4a3358759f57343579a89ed55f1f1"
+          },
+          {
+            "globalStart": 3567.563999999975,
+            "duration": 6.006,
+            "bytes": 564655,
+            "sha256": "55f8cc97b7009cbc843ec6584f028d52040b791dcc25ec82626babf1bf9e4c10"
+          },
+          {
+            "globalStart": 3573.5699999999747,
+            "duration": 6.006,
+            "bytes": 595266,
+            "sha256": "bd442ef44c58e010fa4820b924e450453f5f2330646b404737b4bee2b282a8a1"
+          },
+          {
+            "globalStart": 3579.5759999999746,
+            "duration": 6.006,
+            "bytes": 522237,
+            "sha256": "05aba2c08dbafdab930bb3607952553020847963dc434bd863e2baf0d81dcc6e"
+          }
+        ],
+        "encrypted": false,
+        "masterPlaylistSha256": "ec7a65e25f2aadaa93b71351418ecdb374debeba62fa770910e5ca09c75b20e0",
+        "mediaPlaylistSha256": "c46197668400459881b1eca63b37ebc0fe84a91119773696e333d6fd5ecaefe5",
+        "containerNote": "Consecutive original public unencrypted HLS fragments plus initialization, remuxed with c:v copy/an/faststart. The local source is the explicitly bounded original-time range above, not a full provider MP4 or camera original."
+      },
+      "sourceFile": "https://player.vimeo.com/video/522159854",
+      "sourceBytes": 6752922,
+      "sourceSha256": "9798a8ecb6d0a1eeef3f8447c94edba9e85ac614b89794b7ab8ab9f70e773604",
+      "license": "CC BY 3.0",
+      "adaptationLicense": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "rightsReview": {
+        "licenseCheckedOn": "2026-11-29",
+        "useContext": "integrated-instructional-app",
+        "publisherBasis": "Publisher-labelled CC BY3.0 clip in a consistent first-party coaching/training library; source page, title, author and licence checked against the actual filmed content. This is not an independent chain-of-title guarantee.",
+        "modelRelease": "Individual model/property releases not independently inspected. No affiliation, endorsement or model-release guarantee claimed.",
+        "restrictions": "CC BY3.0 attribution/source/licence/changes displayed below the integrated player. Source-specific limitations are disclosed. No standalone stock service, source branding removal, signed URLs, private originals or unrelated rights claims."
+      },
+      "changes": "Continuous filmed interval 23.490–79.240s. Declared safe crop/grade only, resize without upscaling,24fps,H264 CRF26,no audio/private metadata/added text. No speed change, reverse, loop, padding, interpolation, generated movement or background replacement.",
+      "filter": "eq=saturation=0.88:brightness=-0.01,scale=768:430,setsar=1,fps=24,format=yuv420p",
+      "processingPlan": {
+        "sourceSha256": "9798a8ecb6d0a1eeef3f8447c94edba9e85ac614b89794b7ab8ab9f70e773604",
+        "sourcePage": "https://vimeo.com/522159854",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "origin": "filmed",
+        "trimStart": 23.490133333333333,
+        "duration": 55.75,
+        "maxEdge": 768,
+        "grade": {
+          "saturation": 0.88,
+          "brightness": -0.01
+        }
+      },
+      "sourceProbe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 854,
+            "height": 480,
+            "coded_width": 854,
+            "coded_height": 480,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_space": "smpte170m",
+            "color_transfer": "smpte170m",
+            "color_primaries": "smpte170m",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "30000/1001",
+            "avg_frame_rate": "30000/1001",
+            "time_base": "1/30000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 2702700,
+            "duration": "90.090000",
+            "bit_rate": "596828",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "2700",
+            "extradata_size": 50,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "nb_streams": 1,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "90.090000",
+          "size": "6752922",
+          "bit_rate": "599660",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf61.7.103"
+          }
+        }
+      },
+      "trimStart": 23.490133333333333,
+      "trimDuration": 55.75,
+      "durationReason": "One continuous seated upper-body phase: hands start on thighs, move behind the head, gentle flexion/relaxation is held, then the head returns upright and the hands lower. Source-speed hand placement/hold/release needs55.75s; short settling frames retained. No shortening through a fabricated hold or speed-up.",
+      "referenceImage": {
+        "path": "media/exercises/Spinal_Stretch-960.webp",
+        "sha256": "3a48db62df11b0c210de5cc775d74bfe2f5537bd10ddf1905ec2cf94c2b274ce"
+      },
+      "review": {
+        "method": "All final frames inspected chronologically; native key/critical-contact frames, photo and CRF comparison. One continuous seated upper-body phase: hands start on thighs, move behind the head, gentle flexion/relaxation is held, then the head returns upright and the hands lower. Source-speed hand placement/hold/release needs55.75s; short settling frames retained. No shortening through a fabricated hold or speed-up.",
+        "framesInspected": 1338,
+        "visualConsistency": true,
+        "jointsVisible": true,
+        "cameraReadable": true,
+        "rightsChecked": true,
+        "noAssistance": true,
+        "noAddedLoad": true,
+        "independentTrainer": "pending",
+        "physicalDevices": "pending",
+        "limitations": "Internal visual review, not independent trainer certification or physical-phone acceptance. Original source frames only the upper body and chair back/seat, so feet, full-chair setup and lower-body balance cannot be assessed. Neck, head, shoulders, elbows and hand placement remain readable; the far hand partly overlaps naturally. White/beige studio, gray/navy shirt and soft warm light differ from the dark catalogue gym; only mild desaturation/brightness adjustment. Original English instructional overlays in free background space are retained and do not cover working joints. This is not a complete chair-setup lesson or a medical technique certification.",
+        "sourceFraming": "Upper body and chair only; feet and complete chair setup not shown."
+      },
+      "variants": [
+        {
+          "path": "media/exercise-videos/spinal-stretch-real-v1.mp4",
+          "crf": 26,
+          "bytes": 806373,
+          "sha256": "84484c07ef7374fdaaf354297f6119bff6aef66ec9023c1a8575db142d1168e4",
+          "duration": 55.75,
+          "frames": 1338,
+          "fps": "24/1",
+          "width": 768,
+          "height": 430,
+          "codec": "h264",
+          "pixelFormat": "yuv420p",
+          "audio": false,
+          "faststart": true,
+          "ssim": 0.988599,
+          "encoderOptions": "libx264 -preset slow -crf 26 -profile:v main -level 3.1 -pix_fmt yuv420p -an -map_metadata -1 -movflags +faststart"
+        }
+      ],
+      "poster": {
+        "path": "media/exercise-videos/spinal-stretch-real-v1-poster.jpg",
+        "bytes": 18083,
+        "sha256": "ce6e61f3e8336f03b3da827fbd158b78064e22c69948da9084c2aa569dc8c092",
+        "width": 768,
+        "height": 430,
+        "sourceVideoSha256": "84484c07ef7374fdaaf354297f6119bff6aef66ec9023c1a8575db142d1168e4",
+        "sourceTime": 0,
+        "description": "JPEG decoded from actual first frame of final MP4; not the catalogue AI photo."
+      },
+      "visualStandard": {
+        "version": "4.1",
+        "status": "accepted-internal",
+        "reviewedOn": "2026-11-29",
+        "comparison": "qa/evidence/spinal-stretch-real-v1.jpg",
+        "comparisonSha256": "76ae28511e9e05d5126f0dc36b6bbd2c50228fdd009618dc41ef94d1260a30d5",
+        "motion": {
+          "continuous": true,
+          "naturalSpeed": true,
+          "fullMovement": true,
+          "synthetic": false,
+          "demonstrationScope": "seated-upper-body-hand-placement-hold-release"
+        },
+        "acceptanceBasis": "Exact exercise phase and readable actual contact points prioritized, source-specific limits and setting differences disclosed. Existing images preserved; no claim of identical gym/athlete or trainer/physical acceptance."
+      },
+      "compression": {
+        "reference": "FFV1 lossless after identical crop/grade/scale/FPS; settb=1/24,setpts=N frame-aligned SSIM. SSIM is not a technique score.",
+        "candidates": [
+          {
+            "path": "candidate-c22.mp4",
+            "crf": 22,
+            "bytes": 1631283,
+            "sha256": "50e46f22d2ae782c9c2088149d47c85816fc3c8987dac05559b91ee5af5ca3fe",
+            "duration": 55.75,
+            "frames": 1338,
+            "fps": "24/1",
+            "width": 768,
+            "height": 430,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.991072
+          },
+          {
+            "path": "candidate-c24.mp4",
+            "crf": 24,
+            "bytes": 1142260,
+            "sha256": "fee7378e415131648d39cd09a698a0fdd41d7ad021f49be305cb5305447e7824",
+            "duration": 55.75,
+            "frames": 1338,
+            "fps": "24/1",
+            "width": 768,
+            "height": 430,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.989931
+          },
+          {
+            "path": "candidate-c26.mp4",
+            "crf": 26,
+            "bytes": 806373,
+            "sha256": "84484c07ef7374fdaaf354297f6119bff6aef66ec9023c1a8575db142d1168e4",
+            "duration": 55.75,
+            "frames": 1338,
+            "fps": "24/1",
+            "width": 768,
+            "height": 430,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.988599
+          }
+        ],
+        "selectedCrf": 26,
+        "ssim": 0.988599,
+        "vmaf": "Not measured."
+      }
+    },
+    {
+      "exerciseId": "Standing_Hip_Circles",
+      "title": "Olivia Allnutt presents a free one-hour Intermediate-level class",
+      "origin": "filmed",
+      "author": "Kit Laughlin",
+      "sourcePage": "https://vimeo.com/676987413",
+      "sourceMetadata": "https://vimeo.com/676987413",
+      "sourceMetadataSnapshot": {
+        "provider": "Vimeo",
+        "clipId": "676987413",
+        "title": "Olivia Allnutt presents a free one-hour Intermediate-level class",
+        "author": "Kit Laughlin",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "publicView": true,
+        "publicEmbed": true,
+        "passwordLocked": false,
+        "pageSha256": "291163066340aa58fd79b2a91b7ffbcd0609c903218649bb2c92f3fbe9059daa",
+        "sourceSha256": "2c9a1af9d90c1a56d0368a7cf9e2ccf25dfdeb180bda6a28ff54308d738f1f06",
+        "sourceBytes": 4397907,
+        "renditionWidth": 1280,
+        "renditionHeight": 720,
+        "acquisition": "public-unencrypted-hls-remux",
+        "downloadUiEnabled": true,
+        "licensePolicy": "https://help.vimeo.com/hc/en-us/articles/12427652203153-About-Creative-Commons-licenses",
+        "boundedSource": true,
+        "sourceGlobalStart": 516.5159999999988,
+        "sourceGlobalEnd": 552.5519999999987,
+        "initSha256": "ab84b38577b21d74e765e062291fb607d149193ada57f9f478f2709b0b173585",
+        "sourceFragments": [
+          {
+            "globalStart": 516.5159999999988,
+            "duration": 6.006,
+            "bytes": 740517,
+            "sha256": "9e0728b6720762cd0055d170b19247fedfc9377a3dd52a27d989d48b7ca49e72"
+          },
+          {
+            "globalStart": 522.5219999999988,
+            "duration": 6.006,
+            "bytes": 800235,
+            "sha256": "4b94ceee024633db787fc7fdf6baa42eea6d29e0d4b58277508531827e1c01c2"
+          },
+          {
+            "globalStart": 528.5279999999988,
+            "duration": 6.006,
+            "bytes": 716206,
+            "sha256": "05cbce56871041c7a51cffcf5c02b6ef54895be009fcc029d72274cc0858f535"
+          },
+          {
+            "globalStart": 534.5339999999987,
+            "duration": 6.006,
+            "bytes": 680656,
+            "sha256": "80be382cd0570a97ec0824c79831b9931c19cb5db86525cc7643f0d66e8c32be"
+          },
+          {
+            "globalStart": 540.5399999999987,
+            "duration": 6.006,
+            "bytes": 729957,
+            "sha256": "b6cd6dccca2445b73325d8d0be90ebb5e6ccd3e816876dc0b4fdf499a2f2198f"
+          },
+          {
+            "globalStart": 546.5459999999987,
+            "duration": 6.006,
+            "bytes": 730478,
+            "sha256": "151901800e50b766450ffe0798df11349153bb6a706a0980de718b051a294a2f"
+          }
+        ],
+        "encrypted": false,
+        "masterPlaylistSha256": "9802a8ed8c1876ab18827f8402c424dad80a656e9b11249b2269116ba1919c17",
+        "mediaPlaylistSha256": "54e4486260122fd72f804a71866bdcad6aa3e57da0204053ed156803aedad48d",
+        "containerNote": "Consecutive original public unencrypted HLS fragments plus initialization, remuxed with c:v copy/an/faststart. The local source is the explicitly bounded original-time range above, not a full provider MP4 or camera original."
+      },
+      "sourceFile": "https://player.vimeo.com/video/676987413",
+      "sourceBytes": 4397907,
+      "sourceSha256": "2c9a1af9d90c1a56d0368a7cf9e2ccf25dfdeb180bda6a28ff54308d738f1f06",
+      "license": "CC BY 3.0",
+      "adaptationLicense": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "rightsReview": {
+        "licenseCheckedOn": "2026-11-29",
+        "useContext": "integrated-instructional-app",
+        "publisherBasis": "Publisher-labelled CC BY3.0 clip in a consistent first-party coaching/training library; source page, title, author and licence checked against the actual filmed content. This is not an independent chain-of-title guarantee.",
+        "modelRelease": "Individual model/property releases not independently inspected. No affiliation, endorsement or model-release guarantee claimed.",
+        "restrictions": "CC BY3.0 attribution/source/licence/changes displayed below the integrated player. Source-specific limitations are disclosed. No standalone stock service, source branding removal, signed URLs, private originals or unrelated rights claims."
+      },
+      "changes": "Continuous filmed interval 4.738–14.238s. Declared safe crop/grade only, resize without upscaling,24fps,H264 CRF24,no audio/private metadata/added text. No speed change, reverse, loop, padding, interpolation, generated movement or background replacement.",
+      "filter": "eq=saturation=0.72:brightness=-0.015,scale=960:540,setsar=1,fps=24,format=yuv420p",
+      "processingPlan": {
+        "sourceSha256": "2c9a1af9d90c1a56d0368a7cf9e2ccf25dfdeb180bda6a28ff54308d738f1f06",
+        "sourcePage": "https://vimeo.com/676987413",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "origin": "filmed",
+        "trimStart": 4.738066666666667,
+        "duration": 9.5,
+        "maxEdge": 960,
+        "grade": {
+          "saturation": 0.72,
+          "brightness": -0.015
+        }
+      },
+      "sourceProbe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "width": 1280,
+            "height": 720,
+            "coded_width": 1280,
+            "coded_height": 720,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 2,
+            "pix_fmt": "yuv420p",
+            "level": 32,
+            "color_range": "tv",
+            "color_space": "bt709",
+            "color_transfer": "bt709",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "refs": 1,
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "30000/1001",
+            "avg_frame_rate": "30000/1001",
+            "time_base": "1/30000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 1081080,
+            "duration": "36.036000",
+            "bit_rate": "973277",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "1080",
+            "extradata_size": 47,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "vendor_id": "[0][0][0][0]"
+            }
+          }
+        ],
+        "format": {
+          "nb_streams": 1,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "36.036000",
+          "size": "4397907",
+          "bit_rate": "976336",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf61.7.103"
+          }
+        }
+      },
+      "trimStart": 4.738066666666667,
+      "trimDuration": 9.5,
+      "durationReason": "Two complete slow knee/hip circles with the same leg from standing, each followed by a light foot reset. Both feet start and finish on the mat. Arms extend laterally for balance and the torso stays mostly upright; stationary knee circles, not walking hip openers or waist circles.9.5s at natural source speed.",
+      "referenceImage": {
+        "path": "media/exercises/Standing_Hip_Circles-960.webp",
+        "sha256": "be14cb81ad56d0cd00a0491ed128f581886df8f17ae0e88de984d1fe25bb34a9"
+      },
+      "review": {
+        "method": "All final frames inspected chronologically; native key/critical-contact frames, photo and CRF comparison. Two complete slow knee/hip circles with the same leg from standing, each followed by a light foot reset. Both feet start and finish on the mat. Arms extend laterally for balance and the torso stays mostly upright; stationary knee circles, not walking hip openers or waist circles.9.5s at natural source speed.",
+        "framesInspected": 228,
+        "visualConsistency": true,
+        "jointsVisible": true,
+        "cameraReadable": true,
+        "rightsChecked": true,
+        "noAssistance": true,
+        "noAddedLoad": true,
+        "independentTrainer": "pending",
+        "physicalDevices": "pending",
+        "limitations": "Internal visual review, not independent trainer certification or physical-phone acceptance. One leg and one direction are shown; the opposite leg/direction and a full warm-up routine are not included. Frontal view limits rotation-in-depth assessment. Small balance adjustments and a foot reset between circles are visible. Entire head, both hands, supporting foot, raised knee and ankle remain in the uncropped frame. Red trousers, blue mat and light studio differ from the dark gym photo; moderate desaturation only, no false background replacement. Socks on the source mat are visible; use a stable nonslip surface and support as needed."
+      },
+      "variants": [
+        {
+          "path": "media/exercise-videos/standing-hip-circles-real-v1.mp4",
+          "crf": 24,
+          "bytes": 306380,
+          "sha256": "1436997945ff4743d6b99607654845978a70efac390dd18f31fb3aaf140bf491",
+          "duration": 9.5,
+          "frames": 228,
+          "fps": "24/1",
+          "width": 960,
+          "height": 540,
+          "codec": "h264",
+          "pixelFormat": "yuv420p",
+          "audio": false,
+          "faststart": true,
+          "ssim": 0.988589,
+          "encoderOptions": "libx264 -preset slow -crf 24 -profile:v main -level 3.1 -pix_fmt yuv420p -an -map_metadata -1 -movflags +faststart"
+        }
+      ],
+      "poster": {
+        "path": "media/exercise-videos/standing-hip-circles-real-v1-poster.jpg",
+        "bytes": 33843,
+        "sha256": "730996184a1d7850f453f78f1fd7b71c329626688c948e5449a96fb40bd4812c",
+        "width": 960,
+        "height": 540,
+        "sourceVideoSha256": "1436997945ff4743d6b99607654845978a70efac390dd18f31fb3aaf140bf491",
+        "sourceTime": 0,
+        "description": "JPEG decoded from actual first frame of final MP4; not the catalogue AI photo."
+      },
+      "visualStandard": {
+        "version": "4.1",
+        "status": "accepted-internal",
+        "reviewedOn": "2026-11-29",
+        "comparison": "qa/evidence/standing-hip-circles-real-v1.jpg",
+        "comparisonSha256": "dca854d945a057ce06a316137536f20776d7c4e1d7ab33dc2654de8346869b6a",
+        "motion": {
+          "continuous": true,
+          "naturalSpeed": true,
+          "fullMovement": true,
+          "synthetic": false,
+          "demonstrationScope": "two-stationary-knee-circles-one-leg-with-foot-reset"
+        },
+        "acceptanceBasis": "Exact exercise phase and readable actual contact points prioritized, source-specific limits and setting differences disclosed. Existing images preserved; no claim of identical gym/athlete or trainer/physical acceptance."
+      },
+      "compression": {
+        "reference": "FFV1 lossless after identical crop/grade/scale/FPS; settb=1/24,setpts=N frame-aligned SSIM. SSIM is not a technique score.",
+        "candidates": [
+          {
+            "path": "candidate-c22.mp4",
+            "crf": 22,
+            "bytes": 411767,
+            "sha256": "dc35f40979207b494a967ba52bdb47a0ab6a316b6767318ce67c7adba4ad509e",
+            "duration": 9.5,
+            "frames": 228,
+            "fps": "24/1",
+            "width": 960,
+            "height": 540,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.990503
+          },
+          {
+            "path": "candidate-c24.mp4",
+            "crf": 24,
+            "bytes": 306380,
+            "sha256": "1436997945ff4743d6b99607654845978a70efac390dd18f31fb3aaf140bf491",
+            "duration": 9.5,
+            "frames": 228,
+            "fps": "24/1",
+            "width": 960,
+            "height": 540,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.988589
+          },
+          {
+            "path": "candidate-c26.mp4",
+            "crf": 26,
+            "bytes": 230124,
+            "sha256": "11ef48fd27127d4e7473a7c3d5ed528f97ec8ed70647625a901ad8db28777fd7",
+            "duration": 9.5,
+            "frames": 228,
+            "fps": "24/1",
+            "width": 960,
+            "height": 540,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.986119
+          }
+        ],
+        "selectedCrf": 24,
+        "ssim": 0.988589,
+        "vmaf": "Not measured."
+      }
     }
   ],
   "productionPolicy": {
@@ -8858,24 +9527,16 @@
     "durationMode": "complete-natural-movement",
     "fps": "24/1",
     "audio": false,
-    "status": "thirty-one-clips-internal-review-accepted-requested-ten-complete",
-    "scope": "The same requested ten are now delivered: previous five plus these five source-qualified additions. Existing26 entries/media unchanged; remaining17 active exercises have no video. Independent trainer and physical-device acceptance remain pending.",
-    "audit": "QA-VIDEO-BATCH-30.md",
+    "status": "33-clips-internal-review-accepted-requested-five-partial",
+    "scope": "New requested five: 2 qualified additions delivered; 3 remain source-blocked. Existing31 entries/media preserved; 15 active exercises still have no video. Task2.4 remains partial; independent trainer and physical-device acceptance pending.",
+    "audit": "QA-VIDEO-BATCH-32.md",
     "authorizedBatch": [
-      "Side_Bridge",
-      "Australian_Rows",
-      "L_Sit",
-      "Pistol_Squat",
-      "Pike_Pushups",
-      "Tuck_Front_Lever",
-      "Hip_Circles_prone",
-      "Kneeling_Forearm_Stretch",
-      "Toes_to_Bar",
-      "Chinups"
+      "Spinal_Stretch",
+      "Standing_Hip_Circles"
     ],
-    "requestedBatchSize": 10,
-    "deliveredBatchSize": 10,
-    "pendingBatchSize": 0
+    "requestedBatchSize": 5,
+    "deliveredBatchSize": 2,
+    "pendingBatchSize": 3
   },
   "retiredEntries": [
     {

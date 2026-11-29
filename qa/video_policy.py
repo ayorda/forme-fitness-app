@@ -49,6 +49,30 @@ def validate_entry(entry):
             assert snapshot['encrypted'] is False
             for key in ['masterPlaylistSha256', 'mediaPlaylistSha256']:
                 assert re.fullmatch(r'[a-f0-9]{64}', snapshot[key])
+            if 'boundedSource' in snapshot or 'sourceFragments' in snapshot:
+                assert snapshot['boundedSource'] is True
+                assert re.fullmatch(r'[a-f0-9]{64}', snapshot['initSha256'])
+                start, end = snapshot['sourceGlobalStart'], snapshot['sourceGlobalEnd']
+                assert all(type(n) in [int, float] and math.isfinite(n) for n in [start, end])
+                assert 0 <= start < end
+                fragments = snapshot['sourceFragments']
+                assert isinstance(fragments, list) and fragments
+                cursor = start
+                for fragment in fragments:
+                    assert set(fragment) == {'globalStart', 'duration', 'bytes', 'sha256'}
+                    offset, duration = fragment['globalStart'], fragment['duration']
+                    assert all(type(n) in [int, float] and math.isfinite(n) for n in [offset, duration])
+                    assert duration > 0 and abs(offset - cursor) < .000001
+                    assert type(fragment['bytes']) is int and fragment['bytes'] > 0
+                    assert re.fullmatch(r'[a-f0-9]{64}', fragment['sha256'])
+                    cursor += duration
+                assert abs(cursor - end) < .000001
+                source = entry['sourceProbe']
+                video = next(s for s in source['streams'] if s['codec_type'] == 'video')
+                actual_duration = float(video.get('duration', source['format']['duration']))
+                assert math.isfinite(actual_duration) and abs(actual_duration - (end - start)) < .002
+                assert type(entry['trimStart']) in [int, float] and math.isfinite(entry['trimStart'])
+                assert 0 <= entry['trimStart'] and entry['trimStart'] + entry['trimDuration'] <= actual_duration + .000001
         assert entry['rightsReview']['licenseCheckedOn']
         assert entry['rightsReview']['useContext'] == 'integrated-instructional-app'
         assert entry['rightsReview']['modelRelease'] and entry['rightsReview']['publisherBasis']

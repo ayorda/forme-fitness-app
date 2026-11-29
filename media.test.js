@@ -76,10 +76,10 @@ test('second batch binds exactly ten new exercises and preserves existing video 
  const c=vm.createContext({window:{}});
  for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
  const ids=["Mountain_Climbers", "Butt_Lift_Bridge", "Dancers_Stretch", "Groin_and_Back_Stretch", "Kneeling_Hip_Flexor", "Calf_Stretch_Hands_Against_Wall", "Handstand", "Frog_Stand", "Ring_Muscle_Up", "Hanging_Leg_Raise"];const entries=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8')).entries;
- assert.equal(entries.length,31);assert.equal(new Set(entries.map(e=>e.exerciseId)).size,31);
+ assert.equal(entries.length,33);assert.equal(new Set(entries.map(e=>e.exerciseId)).size,33);
  assert.deepEqual(entries.slice(11,21).map(e=>e.exerciseId),ids);
  for(const id of ids){const ex=c.window.FORME_DATA.exercises.find(e=>e.id===id);assert.equal(ex.demoVideo.origin,'filmed');assert.match(context.renderVideo(ex),/<video controls playsinline preload="none"/);for(const lang of ['bg','en','de'])assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.'+id,lang));}
- assert.equal(c.window.FORME_DATA.exercises.filter(e=>e.demoVideo).length,31);
+ assert.equal(c.window.FORME_DATA.exercises.filter(e=>e.demoVideo).length,33);
 });
 
 test('delegated image failures reveal the matching food or exercise fallback',()=>{
@@ -95,9 +95,19 @@ test('DVIDS player requires a reviewed real official source and displays its man
 test('the same requested ten is completed by five source-qualified additions',()=>{
  const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
  const manifest=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8')),ids=['Side_Bridge','Australian_Rows','L_Sit','Pistol_Squat','Pike_Pushups'];
- const added=['Tuck_Front_Lever','Hip_Circles_prone','Kneeling_Forearm_Stretch','Toes_to_Bar','Chinups'];assert.deepEqual(manifest.entries.slice(26).map(e=>e.exerciseId),added);assert.deepEqual(manifest.productionPolicy.authorizedBatch,[...ids,...added]);
- assert.deepEqual(manifest.entries.slice(21,26).map(e=>e.exerciseId),ids);assert.equal(manifest.productionPolicy.requestedBatchSize,10);assert.equal(manifest.productionPolicy.deliveredBatchSize,10);assert.equal(manifest.productionPolicy.pendingBatchSize,0);
+ const added=['Tuck_Front_Lever','Hip_Circles_prone','Kneeling_Forearm_Stretch','Toes_to_Bar','Chinups'];assert.deepEqual(manifest.entries.slice(26,31).map(e=>e.exerciseId),added);
+ assert.deepEqual(manifest.entries.slice(21,26).map(e=>e.exerciseId),ids);
  for(const id of ids){const ex=c.window.FORME_DATA.exercises.find(e=>e.id===id);assert.match(context.renderVideo(ex),/<video controls/);for(const lang of ['bg','en','de'])assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.'+id,lang));}
+});
+test('new requested five remains two delivered and three pending with visible framing limits',()=>{
+ const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
+ const manifest=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8')),policy=manifest.productionPolicy;
+ assert.deepEqual(manifest.entries.slice(31).map(e=>e.exerciseId),['Spinal_Stretch','Standing_Hip_Circles']);
+ assert.deepEqual([policy.requestedBatchSize,policy.deliveredBatchSize,policy.pendingBatchSize],[5,2,3]);
+ for(const [lang,seated,hip]of [['bg','стъпалата и подготовката на стола не се виждат','Показан е само единият крак'],['en','feet and chair setup are not shown','Only one leg is demonstrated'],['de','Füße und Stuhlaufstellung sind nicht sichtbar','Gezeigt wird nur ein Bein']]){
+  assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.Spinal_Stretch',lang).includes(seated));
+  assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.Standing_Hip_Circles',lang).includes(hip));
+ }
 });
 test('the bounded wrist stretch is disclosed in every language and never called a complete exit',()=>{
  const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
@@ -115,7 +125,7 @@ test('shipped video matches the catalogue, licensed source and immutable byte ma
  vm.runInContext(fs.readFileSync('data.js','utf8'),c);
  const manifest=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8'));
  const available=c.window.FORME_DATA.exercises.filter(ex=>ex.demoVideo?.approved);
- assert.equal(available.length,manifest.entries.length);assert.equal(available.length,31);
+ assert.equal(available.length,manifest.entries.length);assert.equal(available.length,33);
  for(const entry of manifest.entries){
   const ex=available.find(ex=>ex.id===entry.exerciseId);assert.ok(ex);
   assert.equal(ex.demoVideo.source,entry.sourcePage);assert.equal(ex.demoVideo.license,entry.license);assert.equal(ex.demoVideo.licenseUrl,entry.licenseUrl);

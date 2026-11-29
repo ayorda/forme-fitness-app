@@ -1,5 +1,18 @@
 # Видеодемонстрации — източници и обработка
 
+## Допълнение v0.17.1 — два от новата заявка за пет
+
+Новата заявка остава **2/5**,3 BLOCKED по източник/точно движение. Общо33/48,15 без демонстрация. [Визуални сравнения, обработка и ограничения](./QA-VIDEO-BATCH-32.md).
+
+| Упражнение | Публичен източник | Лиценз | Краен файл |
+|---|---|---|---|
+| `Spinal_Stretch` | [The Overcome Neck & Back Pain Video Companion — Kit Laughlin](https://vimeo.com/522159854) | [CC BY3.0](https://creativecommons.org/licenses/by/3.0/) | 55.75s,768×430,806373B,CRF26 |
+| `Standing_Hip_Circles` | [Olivia Allnutt presents a free one-hour Intermediate-level class — Kit Laughlin / Olivia Allnutt](https://vimeo.com/676987413) | [CC BY3.0](https://creativecommons.org/licenses/by/3.0/) | 9.5s,960×540,306380B,CRF24 |
+
+Source metadata/публичен player/license snapshot са прегледани29.11.2026. Придобиването е ограничен набор последователни некриптирани публични HLS фрагменти, remux без промяна на видео; **не е целият provider MP4 или camera original**. В манифеста: глобални диапазони3495.492–3585.582s и516.516–552.552s,init/fragment/master/media SHA,source-container SHA/ffprobe и точните source-native trims23.490133333333334s и4.738066666666667s. Суровите оригинали/подписаните URL не са част от приложението. Няма заобикаляне на password/whitelist/DRM.
+
+Непрекъснато естествено движение, умерена source-specific saturation/brightness, scale/FPS/MP4 компресия, без crop/AI/ускоряване/reverse. Действителен първи кадър за постера. Седящият кадър не показва стъпалата/целия стол; оригиналните английски указания са запазени. Standing hip показва единия крак/посока и малки foot resets; светлата зала/червени дрехи се различават от снимката. Ограниченията са видими BG/EN/DE. Attribution/source/license/changes остават под плеъра. Лицензът не доказва отделен model/property release или endorsement. Няма медицинска/треньорска сертификация. Предишните31 entries и assets остават непроменени.
+
 ## Допълнение v0.17.0 — останалите пет от същите десет
 
 | Упражнение | Автор / източник | Интервал | Краен MP4 |
