@@ -114,9 +114,9 @@ function mergeByIdAndSig(curList,incList,sigFn,limit){
  const out=[...curList],usedIds=new Set(out.map(x=>x.id)),usedSigs=new Set(out.map(sigFn));
  let seq=1;
  for(const item of incList){
-  if(out.length>=limit)break;
   const sig=sigFn(item);
   if(usedSigs.has(sig))continue;
+  if(out.length>=limit)return null;
   let nextId=item.id;
   while(usedIds.has(nextId))nextId='m'+(seq++);
   usedIds.add(nextId);usedSigs.add(sig);
@@ -129,14 +129,15 @@ function mergeRecordValue(name,curRaw,incRaw){
  if(curRaw===null||curRaw===undefined)return incRaw;
  const cur=JSON.parse(curRaw),inc=JSON.parse(incRaw);
  if(name==='favorites'){
-  const ex=[...new Set([...cur.exercises,...inc.exercises])].slice(0,500),wk=[...new Set([...cur.workouts,...inc.workouts])].slice(0,500),fd=[...new Set([...(cur.foods||[]),...(inc.foods||[])])].slice(0,500);
+  const ex=[...new Set([...cur.exercises,...inc.exercises])],wk=[...new Set([...cur.workouts,...inc.workouts])],fd=[...new Set([...(cur.foods||[]),...(inc.foods||[])])];
+  if(ex.length>500||wk.length>500||fd.length>500)return null;
   return JSON.stringify(fd.length?{exercises:ex,workouts:wk,foods:fd}:{exercises:ex,workouts:wk});
  }
- if(name==='plan'||name==='date-plans'||name==='completed-workouts')return JSON.stringify(Object.fromEntries(Object.entries({...inc,...cur}).slice(0,2000)));
- if(name==='current-meal')return JSON.stringify(cur.length?[...cur,...inc.filter(x=>!cur.some(c=>c.id===x.id))].slice(0,100):inc);
+ if(name==='plan'||name==='date-plans'||name==='completed-workouts'){const merged=Object.entries({...inc,...cur});return merged.length>2000?null:JSON.stringify(Object.fromEntries(merged));}
+ if(name==='current-meal'){const merged=cur.length?[...cur,...inc.filter(x=>!cur.some(c=>c.id===x.id))]:inc;return merged.length>100?null:JSON.stringify(merged);}
  if(name==='saved-meals'){
   const sig=m=>m.name+'\0'+JSON.stringify(m.items),seen=new Set(cur.map(sig)),out=[...cur];
-  for(const m of inc){if(out.length>=200)break;const s=sig(m);if(!seen.has(s)){seen.add(s);out.push(m);}}
+  for(const m of inc){const s=sig(m);if(!seen.has(s)){if(out.length>=200)return null;seen.add(s);out.push(m);}}
   return JSON.stringify(out);
  }
  return curRaw;
@@ -152,7 +153,8 @@ function mergeData(storage,text){
   if(incRaw===null)continue;
   const curRaw=exportValue(key,storage.getItem(key))??curUser[name]??null;
   const merged=mergeRecordValue(name,curRaw,incRaw);
-  if(merged!==null){nextWrites[key]=merged;mergedRecords[name]=merged;}
+  if(merged===null)return false;
+  nextWrites[key]=merged;mergedRecords[name]=merged;
  }
  if(curUserRaw!==null||Object.hasOwn(parsed.data,'forme-user-v1'))nextWrites['forme-user-v1']=JSON.stringify({version:1,records:mergedRecords});
  if(Object.hasOwn(parsed.data,'forme-progress-v1')){
@@ -162,6 +164,7 @@ function mergeData(storage,text){
    const curProg=JSON.parse(curProgRaw),incProg=JSON.parse(parsed.data['forme-progress-v1']);
    const sessions=mergeByIdAndSig(curProg.sessions,incProg.sessions,s=>`${s.date}|${s.workoutId}|${s.minutes}`,5000);
    const sets=mergeByIdAndSig(curProg.sets,incProg.sets,setSignature,5000);
+   if(sessions===null||sets===null)return false;
    nextWrites['forme-progress-v1']=JSON.stringify({version:1,goal:curProg.goal,sessions,sets});
   }
  }
@@ -171,16 +174,19 @@ function mergeData(storage,text){
   else{
    const curNutr=JSON.parse(curNutrRaw),incNutr=JSON.parse(parsed.data['forme-nutrition-v1']);
    const entries=mergeByIdAndSig(curNutr.entries,incNutr.entries,e=>`${e.date}|${e.name}|${JSON.stringify(e.items)}`,5000);
+   if(entries===null)return false;
    nextWrites['forme-nutrition-v1']=JSON.stringify({version:1,goal:curNutr.goal,entries});
   }
  }
  if(Object.hasOwn(parsed.data,'forme-recovery-v1')){
   const currentRaw=exportValue('forme-recovery-v1',storage.getItem('forme-recovery-v1')),incoming=JSON.parse(parsed.data['forme-recovery-v1']);
   if(!currentRaw)nextWrites['forme-recovery-v1']=parsed.data['forme-recovery-v1'];
-  else {const current=JSON.parse(currentRaw),merged=mergeByIdAndSig(current.entries,incoming.entries,entry=>entry.date,5000);nextWrites['forme-recovery-v1']=JSON.stringify({version:1,ageGroup:current.ageGroup,entries:merged});}
+  else {const current=JSON.parse(currentRaw),merged=mergeByIdAndSig(current.entries,incoming.entries,entry=>entry.date,5000);if(merged===null)return false;nextWrites['forme-recovery-v1']=JSON.stringify({version:1,ageGroup:current.ageGroup,entries:merged});}
  }
  if(Object.hasOwn(parsed.data,'forme-personal-v1')){const current=exportValue('forme-personal-v1',storage.getItem('forme-personal-v1'));if(!current)nextWrites['forme-personal-v1']=parsed.data['forme-personal-v1'];else{const cur=JSON.parse(current),inc=JSON.parse(parsed.data['forme-personal-v1']);nextWrites['forme-personal-v1']=JSON.stringify({version:1,profile:cur.profile??inc.profile,selection:{...inc.selection,...cur.selection}});}}
  if(Object.hasOwn(parsed.data,'forme-language')&&!storage.getItem('forme-language'))nextWrites['forme-language']=parsed.data['forme-language'];
+ // Validate the entire candidate before any write: merging must never trim data to fit.
+ if(!validate({app:'FORME',version:1,data:nextWrites}))return false;
  const writeKeys=Object.keys(nextWrites),prior={};
  try{for(const k of writeKeys)prior[k]=storage.getItem(k);for(const k of writeKeys)storage.setItem(k,nextWrites[k]);return true;}
  catch{for(const k of writeKeys)try{if(prior[k]===null)storage.removeItem(k);else if(prior[k]!==undefined)storage.setItem(k,prior[k]);}catch{}return false;}

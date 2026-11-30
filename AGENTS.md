@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.3 / scoped CSV export security
+## Current scope checkpoint — v0.17.4 / safe bounded JSON merge
+
+- Owner videos pause remains34/48 with14 unfinished. Continue scoped3.3.5; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Baseline18095e5. No media/research/generation/paid work.
+- Own backup merge helpers could silently drop a local date at2000-map cap, skip incoming records and produce an over-size value. Build/preflight the complete candidate before writes; refuse overflow without mutation. Duplicates are checked before capacity; local conflict wins/ID collision handling/existing rollback retained. Existing validators/limits/schema/import/export remain unchanged.
+- Entireapp/CSS/DOCS/core/catalogue/media/Auth/sync/backend unchanged. Preserve rrusev548 PR51, including shared-file feature blocks. Only backup/interface shell versions change to0174;core0173/app-data0172 retained. New browser merge QA joins CI; QA-ARCHIVE-MERGE.md records behavior/limits. Verify exact main/CI/Pages/public before claiming release.
+
+## Previous scope checkpoint — v0.17.3 / scoped CSV export security
 
 - Owner explicitly paused videos30Nov2026.34/48 remain available,14 unfinished; no new video/source/generation work in this release. Continue3.3.5 within original privacy/security review scope; whole13/20foundations+7/sharedacceptance and3.3technical3/6 remain unchanged.
 - Baselineff9d2b7. Real LibreOffice26.8 import of CSV meal name NUL+=1+1 becomes formula1+1/result2. Guard in own core.exportActivityCsv now prefixes formula-like text after leading whitespace/C0/C1 controls; records/JSON/ordinary text/numeric precision retained. No schema/Auth/sync/backend/media changes.

@@ -5,6 +5,72 @@ const vm=require('node:vm');
 const context={window:{},Date,JSON};vm.createContext(context);vm.runInContext(fs.readFileSync('backup.js','utf8'),context);
 const backup=context.window.FORME_BACKUP;
 function storage(initial={},failKey){const data={...initial};return {data,getItem:key=>data[key]??null,setItem(key,value){if(key===failKey)throw Error('quota');data[key]=value;},removeItem:key=>{delete data[key];}};}
+const mergeDate=i=>new Date(Date.UTC(2020,0,i+1)).toISOString().slice(0,10);
+function refusedMerge(current,incoming){
+ const target=storage(current),before=JSON.stringify(target.data);let writes=0;
+ const observed={getItem:target.getItem,setItem(k,v){writes++;target.setItem(k,v);},removeItem(k){writes++;target.removeItem(k);}};
+ const text=JSON.stringify({app:'FORME',version:1,data:incoming});
+ assert.equal(backup.validate(JSON.parse(text)),true,'the incoming archive is individually valid');
+ assert.equal(backup.mergeData(observed,text),false,'a complete merge that does not fit is refused');
+ assert.equal(writes,0,'refusal happens before the first storage mutation');
+ assert.equal(JSON.stringify(target.data),before,'every original record and preference is retained');
+}
+test('full date maps cannot lose an existing local date when another archive adds a date',()=>{
+ for(const key of ['forme-plan','forme-date-plans','forme-completed-workouts']){
+  const value=key==='forme-completed-workouts'?{id:'cal-start',name:'Existing workout'}:'cal-start';
+  const map=Object.fromEntries(Array.from({length:2000},(_,i)=>[mergeDate(i),value]));
+  refusedMerge({[key]:JSON.stringify(map),'forme-language':'de'},{[key]:JSON.stringify({'2040-01-01':value}),'forme-favorites':JSON.stringify({exercises:['Pushups'],workouts:[]})});
+ }
+});
+test('favorite merges refuse overflow in each list before changing unrelated records',()=>{
+ for(const kind of ['exercises','workouts','foods']){
+  const favorites={exercises:[],workouts:[],foods:[],[kind]:Array.from({length:500},(_,i)=>'id-'+i)};
+  const incoming={exercises:[],workouts:[],foods:[],[kind]:['new-id']};
+  refusedMerge({'forme-favorites':JSON.stringify(favorites),'forme-plan':'{"mon":"cal-start"}'},{'forme-favorites':JSON.stringify(incoming),'forme-plan':'{"tue":"yoga-flow"}'});
+ }
+});
+test('current meal and saved meal merges cannot silently discard incoming products or meals',()=>{
+ const items=Array.from({length:100},(_,i)=>({id:'food-'+i,grams:'100'}));
+ refusedMerge({'forme-current-meal':JSON.stringify(items)},{'forme-current-meal':JSON.stringify([{id:'new-food',grams:'150'}])});
+ const meals=Array.from({length:200},(_,i)=>({name:'Meal '+i,items:[{id:'rice',grams:'100'}]}));
+ refusedMerge({'forme-saved-meals':JSON.stringify(meals)},{'forme-saved-meals':JSON.stringify([{name:'Another meal',items:[{id:'oats',grams:'80'}]}])});
+});
+test('full workout, set, nutrition and recovery journals refuse an extra distinct record without writes',()=>{
+ for(const kind of ['session','set','nutrition','recovery']){
+  const entry=i=>kind==='session'?{id:'s'+i,date:mergeDate(i),workoutId:'cal-start',minutes:12}:kind==='set'?{id:'s'+i,date:mergeDate(i),exerciseId:'Plank',kind:'seconds',value:45}:kind==='nutrition'?{id:'s'+i,date:mergeDate(i),name:'Meal',items:[{id:'rice',grams:'100'}]}:{id:'s'+i,date:mergeDate(i),bedtime:'23:00',wakeTime:'07:00',bedOffset:0,wakeOffset:0,awakeMinutes:0,quality:3,fatigue:3};
+  const key=['session','set'].includes(kind)?'forme-progress-v1':kind==='nutrition'?'forme-nutrition-v1':'forme-recovery-v1';
+  const value=entries=>['session','set'].includes(kind)?{version:1,goal:{workoutsPerWeek:3,minutesPerWeek:90},sessions:kind==='session'?entries:[],sets:kind==='set'?entries:[]}:kind==='nutrition'?{version:1,goal:{kcal:2000,protein:100},entries}:{version:1,ageGroup:'adult',entries};
+  refusedMerge({[key]:JSON.stringify(value(Array.from({length:5000},(_,i)=>entry(i))))},{[key]:JSON.stringify(value([entry(6000)]))});
+ }
+});
+test('a legacy workspace mirror cannot hide a merge that exceeds the date-plan limit',()=>{
+ const full=JSON.stringify(Object.fromEntries(Array.from({length:2000},(_,i)=>[mergeDate(i),'cal-start'])));
+ refusedMerge({'forme-user-v1':JSON.stringify({version:1,records:{'date-plans':full}}),'forme-theme':'"dark"'},{'forme-user-v1':JSON.stringify({version:1,records:{'date-plans':JSON.stringify({'2040-01-01':'yoga-flow'})}})});
+});
+test('duplicates at the exact journal limit and repeated merges remain successful and restorable',()=>{
+ const sessions=Array.from({length:4999},(_,i)=>({id:'s'+i,date:mergeDate(i),workoutId:'cal-start',minutes:12}));
+ const value=sessions=>JSON.stringify({version:1,goal:{workoutsPerWeek:3,minutesPerWeek:90},sessions,sets:[]});
+ const target=storage({'forme-progress-v1':value(sessions)});
+ const added={id:'s-new',date:mergeDate(6000),workoutId:'cal-start',minutes:12};
+ const incoming=JSON.stringify({app:'FORME',version:1,data:{'forme-progress-v1':value([{...sessions[0],id:'duplicate-old'},added,{...added,id:'duplicate-new'}])}});
+ assert.equal(backup.mergeData(target,incoming),true);
+ assert.equal(JSON.parse(target.data['forme-progress-v1']).sessions.length,5000);
+ const before=JSON.stringify(target.data);assert.equal(backup.mergeData(target,incoming),true);assert.equal(JSON.stringify(target.data),before);
+ const restored=storage();assert.equal(backup.importData(restored,backup.exportData(target)),true);assert.deepEqual(restored.data,target.data);
+});
+test('map conflicts and duplicate favorites at their exact limits retain local values',()=>{
+ const plans=Object.fromEntries(Array.from({length:2000},(_,i)=>[mergeDate(i),'cal-start']));
+ const favorites={exercises:Array.from({length:500},(_,i)=>'id-'+i),workouts:[]};
+ const target=storage({'forme-date-plans':JSON.stringify(plans),'forme-favorites':JSON.stringify(favorites)});
+ const incoming=JSON.stringify({app:'FORME',version:1,data:{'forme-date-plans':JSON.stringify({[mergeDate(1999)]:'yoga-flow'}),'forme-favorites':JSON.stringify({exercises:['id-499'],workouts:[]})}});
+ assert.equal(backup.mergeData(target,incoming),true);assert.equal(JSON.parse(target.data['forme-date-plans'])[mergeDate(1999)],'cal-start');
+ assert.deepEqual(JSON.parse(target.data['forme-favorites']),favorites);assert.equal(backup.validate(JSON.parse(backup.exportData(target))),true);
+});
+test('a merge that fits record counts but exceeds the existing serialized-value limit is refused before writes',()=>{
+ const value=prefix=>JSON.stringify({version:1,goal:{kcal:2000,protein:100},entries:Array.from({length:1700},(_,i)=>({id:prefix+i,date:'2026-11-30',name:prefix+i,items:Array.from({length:20},()=>({id:'rice',grams:'150'}))}))});
+ const current=value('local-'),incoming=value('incoming-');assert.ok(current.length<2000000&&incoming.length<2000000&&current.length+incoming.length>2000000);
+ refusedMerge({'forme-nutrition-v1':current},{'forme-nutrition-v1':incoming});
+});
 test('first archive merge retains recovery nights independently of personalization and survives a second round trip',()=>{
  const recovery=JSON.stringify({version:1,ageGroup:'adult',entries:[{id:'night-1',date:'2026-11-13',bedtime:'23:00',wakeTime:'07:00',bedOffset:-120,wakeOffset:-120,awakeMinutes:15,quality:4,fatigue:2}]});
  const personal=JSON.stringify({version:1,profile:null,selection:{'oat-bowl':2}});

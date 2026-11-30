@@ -12,9 +12,11 @@ import hashlib
 import io
 import json
 import os
+import re
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+SHELL_CACHE = re.search(r"const CACHE = '([^']+)'", (ROOT/'service-worker.js').read_text())[1]
 OUT = Path(os.environ.get('FORME_CSV_REPORT', ROOT/'qa-results/csv-export.json'))
 DOWNLOADS = OUT.parent/'csv-downloads'
 NAMES = ['\0=1+1', '\x01+1+1', '\n=1+1', ' \0@SUM(1)', '\ufeff-1+1', 'Обяд, "Protein"\n2026']
@@ -116,7 +118,7 @@ def main():
             before=snapshot(page)
             page.evaluate("""async()=>{const c=await caches.open('forme-mobile-v0172-videos34');await c.put('core.js',new Response('retired synthetic core cache fixture'));const r=await navigator.serviceWorker.register('service-worker.js?qa-csv-upgrade=0173',{scope:'./'});await r.update();}""")
             page.wait_for_function('()=>navigator.serviceWorker.controller?.scriptURL.includes("qa-csv-upgrade=0173")&&navigator.serviceWorker.controller.state==="activated"')
-            upgrade=page.evaluate("""async()=>{const names=await caches.keys();const response=await(await caches.open('forme-mobile-v0173-csv-safe1')).match('core.js?v=0173');return {oldShell:names.includes('forme-mobile-v0172-videos34'),newCore:!!response,text:response?await response.text():''};}""")
+            upgrade=page.evaluate("""async shellCache=>{const names=await caches.keys();const response=await(await caches.open(shellCache)).match('core.js?v=0173');return {oldShell:names.includes('forme-mobile-v0172-videos34'),newCore:!!response,text:response?await response.text():''};}""",SHELL_CACHE)
             assert not upgrade['oldShell'] and upgrade['newCore'] and upgrade['text']==(ROOT/'core.js').read_text(), {k:v for k,v in upgrade.items() if k!='text'}
             assert snapshot(page)==before
             REPORT['csp']+=page.evaluate('qaCsvCsp')
