@@ -21,6 +21,18 @@ def legacy_fixture():
 
 
 class VideoReviewGateTests(unittest.TestCase):
+    def test_commons_by3_requires_the_exact_original_and_independently_reviewed_licence(self):
+        good=next(e for e in json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries'] if e['exerciseId']=='Iron_Cross')
+        self.assertIn('INTERNAL REVIEW',validate_entry(good))
+        for key,value in [('provider','Vimeo'),('pageId',0),('author','Unknown'),('licenseReview',{}),('sourceSha256','a'*64),('sourceBytes',1),('acquisition','unknown'),('sourceRevisionSha256','unknown')]:
+            entry=copy.deepcopy(good);entry['sourceMetadataSnapshot'][key]=value
+            with self.assertRaises(AssertionError):validate_entry(entry)
+        for key,value in [('exerciseId','Back_Lever'),('sourcePage',good['sourcePage']+'?other'),('sourceFile','https://example.test/original.webm'),('author','Unknown')]:
+            entry=copy.deepcopy(good);entry[key]=value
+            with self.assertRaises(AssertionError):validate_entry(entry)
+        entry=copy.deepcopy(good);entry['sourceMetadataSnapshot']['extmetadata']['License']['value']='cc-by-nc-3.0'
+        with self.assertRaises(AssertionError):validate_entry(entry)
+
     def test_existing_clip_is_explicitly_legacy_not_a_premium_pass(self):
         entry=legacy_fixture()
         self.assertIn('NOT ACCEPTED',validate_entry(entry))
@@ -71,14 +83,16 @@ class VideoReviewGateTests(unittest.TestCase):
         entry=real_fixture();entry['poster']['sourceVideoSha256']='a'*64
         with self.assertRaises(AssertionError):validate_entry(entry)
 
-    def test_owner_policy_keeps_new_requested_five_partial_without_recounting_old_ten(self):
+    def test_owner_v6_policy_counts_only_new_additions_from_the_33_clip_baseline(self):
         policy=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['productionPolicy']
         self.assertEqual((policy['version'],policy['origin'],policy['tool']),('4.1','filmed','FFmpeg'))
         self.assertIs(policy['aiGenerationAllowed'],False)
         self.assertEqual(policy['durationMode'],'complete-natural-movement');self.assertNotIn('duration',policy);self.assertNotIn('frames',policy)
-        self.assertEqual(set(policy['authorizedBatch']),{'Spinal_Stretch','Standing_Hip_Circles'})
-        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(5,2,3))
-        self.assertIn('15 active exercises',policy['scope']);self.assertIn('3 remain source-blocked',policy['scope'])
+        self.assertEqual(len(policy['authorizedBatch']),15)
+        self.assertIn('Iron_Cross',policy['authorizedBatch'])
+        self.assertEqual(policy['requestBaselineVideoCount'],33)
+        self.assertEqual((policy['requestedBatchSize'],policy['deliveredBatchSize'],policy['pendingBatchSize']),(15,1,14))
+        self.assertIn('14 active exercises',policy['scope']);self.assertIn('14 remain source-blocked',policy['scope'])
 
     def test_bounded_hls_requires_consecutive_verified_original_fragments(self):
         good=next(e for e in json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries'] if e['sourceMetadataSnapshot'].get('boundedSource'))
@@ -103,7 +117,7 @@ class VideoReviewGateTests(unittest.TestCase):
 
     def test_vimeo_by3_binds_public_source_license_rendition_and_author(self):
         entries=json.loads((ROOT/'media/exercise-videos/manifest.json').read_text())['entries']
-        for good in [e for e in entries if e['license']=='CC BY 3.0']:
+        for good in [e for e in entries if e['license']=='CC BY 3.0' and e['sourceMetadataSnapshot'].get('provider')=='Vimeo']:
             self.assertIn('INTERNAL REVIEW',validate_entry(good))
             for key,value in [('sourcePage',good['sourcePage']+'?redirect=other'),('sourcePage',good['sourcePage'].replace('vimeo.com','vimeo.com.evil.test')),('sourceFile','https://player.vimeo.com/video/999999999'),('licenseUrl','https://creativecommons.org/licenses/by-nc/3.0/'),('author','Other')]:
                 entry=copy.deepcopy(good);entry[key]=value

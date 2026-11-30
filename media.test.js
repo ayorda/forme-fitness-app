@@ -64,6 +64,22 @@ test('Pexels player accepts only reviewed filmed clips with canonical source and
  assert.equal((context.renderVideo({id:'Pushups',name:'Pushups',demoVideo:video}).match(/style="text-decoration:underline"/g)||[]).length,2,'licence/source links remain identifiable without colour');
  for(const bad of [{reviewStatus:'pending'},{origin:'ai-image-to-video'},{origin:undefined},{source:'https://www.pexels.com.evil.test/video/man-4742661/'},{source:'https://www.pexels.com/video/man-4742661/?redirect=elsewhere'},{source:'https://www.pexels.com/video/man/'},{licenseUrl:'https://www.pexels.com/license/?other'},{approved:false}])assert.doesNotMatch(context.renderVideo({name:'Test',demoVideo:{...video,...bad}}),/<video/);
 });
+test('Commons CC BY3 player accepts the reviewed rings source without opening a generic licence bypass',()=>{
+ const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
+ const ex=c.window.FORME_DATA.exercises.find(e=>e.id==='Iron_Cross'),video=ex.demoVideo;
+ assert.match(context.renderVideo(ex),/<video controls playsinline preload="none"/);
+ assert.match(context.renderVideo(ex),/Jerome Poynton \/ Wikimedia Commons/);assert.match(context.renderVideo(ex),/CC BY 3.0/);
+ for(const bad of [{provider:'Other'},{provider:'Vimeo'},{origin:undefined},{origin:'animation'},{reviewStatus:'pending'},{approved:false},{source:video.source+'?redirect=other'},{source:video.source.replace('commons.wikimedia.org','commons.wikimedia.org.evil.test')},{source:'https://commons.wikimedia.org/wiki/File:Unknown.webm'},{license:'CC BY-NC 3.0'},{licenseUrl:'https://example.test/license'}])assert.doesNotMatch(context.renderVideo({...ex,demoVideo:{...video,...bad}}),/<video/);
+});
+test('v6 adds only Iron Cross after the preserved 33 clips and keeps source limitations visible',()=>{
+ const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
+ const m=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8'));
+ assert.deepEqual(m.entries.slice(33).map(e=>e.exerciseId),['Iron_Cross']);
+ assert.deepEqual([m.productionPolicy.requestedBatchSize,m.productionPolicy.deliveredBatchSize,m.productionPolicy.pendingBatchSize],[15,1,14]);
+ assert.equal(c.window.FORME_DATA.exercises.filter(e=>!e.demoVideo).length,14);
+ for(const [lang,limit]of [['bg','не е урок за начинаещи'],['en','not a beginner lesson'],['de','keine Anfängeranleitung']])assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.Iron_Cross',lang).includes(limit));
+ const e=m.entries[33];assert.equal(e.poster.sourceTime,2.5);assert.equal(e.variants[0].frames,120);assert.equal(e.visualStandard.motion.fullMovement,true);
+});
 test('the ten additions bind distinct active exercises with localized cues',()=>{
  const c=vm.createContext({window:{FORME_EXERCISE_ART:{url:()=> 'placeholder'}}});
  vm.runInContext(fs.readFileSync('data.js','utf8'),c);vm.runInContext(fs.readFileSync('interface-translations.js','utf8'),c);
@@ -76,10 +92,10 @@ test('second batch binds exactly ten new exercises and preserves existing video 
  const c=vm.createContext({window:{}});
  for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
  const ids=["Mountain_Climbers", "Butt_Lift_Bridge", "Dancers_Stretch", "Groin_and_Back_Stretch", "Kneeling_Hip_Flexor", "Calf_Stretch_Hands_Against_Wall", "Handstand", "Frog_Stand", "Ring_Muscle_Up", "Hanging_Leg_Raise"];const entries=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8')).entries;
- assert.equal(entries.length,33);assert.equal(new Set(entries.map(e=>e.exerciseId)).size,33);
+ assert.equal(entries.length,34);assert.equal(new Set(entries.map(e=>e.exerciseId)).size,34);
  assert.deepEqual(entries.slice(11,21).map(e=>e.exerciseId),ids);
  for(const id of ids){const ex=c.window.FORME_DATA.exercises.find(e=>e.id===id);assert.equal(ex.demoVideo.origin,'filmed');assert.match(context.renderVideo(ex),/<video controls playsinline preload="none"/);for(const lang of ['bg','en','de'])assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.'+id,lang));}
- assert.equal(c.window.FORME_DATA.exercises.filter(e=>e.demoVideo).length,33);
+ assert.equal(c.window.FORME_DATA.exercises.filter(e=>e.demoVideo).length,34);
 });
 
 test('delegated image failures reveal the matching food or exercise fallback',()=>{
@@ -99,11 +115,10 @@ test('the same requested ten is completed by five source-qualified additions',()
  assert.deepEqual(manifest.entries.slice(21,26).map(e=>e.exerciseId),ids);
  for(const id of ids){const ex=c.window.FORME_DATA.exercises.find(e=>e.id===id);assert.match(context.renderVideo(ex),/<video controls/);for(const lang of ['bg','en','de'])assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.'+id,lang));}
 });
-test('new requested five remains two delivered and three pending with visible framing limits',()=>{
+test('the previous five keeps its two delivered clips and visible framing limits',()=>{
  const c=vm.createContext({window:{}});for(const f of ['exercise-art.js','data.js','interface-translations.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
  const manifest=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8')),policy=manifest.productionPolicy;
- assert.deepEqual(manifest.entries.slice(31).map(e=>e.exerciseId),['Spinal_Stretch','Standing_Hip_Circles']);
- assert.deepEqual([policy.requestedBatchSize,policy.deliveredBatchSize,policy.pendingBatchSize],[5,2,3]);
+ assert.deepEqual(manifest.entries.slice(31,33).map(e=>e.exerciseId),['Spinal_Stretch','Standing_Hip_Circles']);
  for(const [lang,seated,hip]of [['bg','стъпалата и подготовката на стола не се виждат','Показан е само единият крак'],['en','feet and chair setup are not shown','Only one leg is demonstrated'],['de','Füße und Stuhlaufstellung sind nicht sichtbar','Gezeigt wird nur ein Bein']]){
   assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.Spinal_Stretch',lang).includes(seated));
   assert.ok(c.window.FORME_INTERFACE_TRANSLATIONS.get('exercises.videoCue.Standing_Hip_Circles',lang).includes(hip));
@@ -125,7 +140,7 @@ test('shipped video matches the catalogue, licensed source and immutable byte ma
  vm.runInContext(fs.readFileSync('data.js','utf8'),c);
  const manifest=JSON.parse(fs.readFileSync('media/exercise-videos/manifest.json','utf8'));
  const available=c.window.FORME_DATA.exercises.filter(ex=>ex.demoVideo?.approved);
- assert.equal(available.length,manifest.entries.length);assert.equal(available.length,33);
+ assert.equal(available.length,manifest.entries.length);assert.equal(available.length,34);
  for(const entry of manifest.entries){
   const ex=available.find(ex=>ex.id===entry.exerciseId);assert.ok(ex);
   assert.equal(ex.demoVideo.source,entry.sourcePage);assert.equal(ex.demoVideo.license,entry.license);assert.equal(ex.demoVideo.licenseUrl,entry.licenseUrl);
@@ -133,7 +148,7 @@ test('shipped video matches the catalogue, licensed source and immutable byte ma
   if(entry.license==='Pexels'){assert.equal(entry.sourceMetadataSnapshot.license,'Pexels');assert.equal(entry.sourceMetadataSnapshot.published,true);assert.equal(entry.sourceMetadataSnapshot.status,'approved');}
   else if(entry.license==='Coverr License'){assert.equal(entry.sourceMetadataSnapshot.isAiGenerated,false);assert.equal(entry.sourceMetadataSnapshot.isPremium,false);}
   else if(entry.license==='Public domain (U.S. Government)'){assert.equal(entry.sourceMetadataSnapshot.publicDomain,true);assert.equal(entry.sourceMetadataSnapshot.thirdPartyCopyrightFlag,false);assert.ok(context.renderVideo(ex).includes(entry.rightsReview.requiredNotice));}
-  else if(entry.license==='CC BY 3.0'){assert.equal(entry.sourceMetadataSnapshot.provider,'Vimeo');assert.equal(entry.sourceMetadataSnapshot.sourceSha256,entry.sourceSha256);assert.match(context.renderVideo(ex),/<video controls/);}
+  else if(entry.license==='CC BY 3.0'){assert.ok(['Vimeo','Wikimedia Commons'].includes(entry.sourceMetadataSnapshot.provider));assert.equal(entry.sourceMetadataSnapshot.sourceSha256,entry.sourceSha256);assert.match(context.renderVideo(ex),/<video controls/);}
   else{assert.equal(entry.license,'CC BY-SA 4.0');assert.equal(entry.sourceMetadataSnapshot.extmetadata.LicenseShortName.value,'CC BY-SA 4.0');}
   assert.equal(entry.adaptationLicense,entry.license);assert.ok(entry.changes);assert.ok(entry.review.limitations);
   for(const v of entry.variants){const bytes=fs.readFileSync(v.path);assert.equal(bytes.length,v.bytes);assert.ok(bytes.length<1024*1024);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),v.sha256);}

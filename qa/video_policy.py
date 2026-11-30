@@ -30,6 +30,29 @@ def validate_entry(entry):
             assert entry['rightsReview']['licenseCheckedOn']
         else:
             assert entry['sourceMetadataSnapshot']['id'] == 64, 'Only the documented legacy wger exception is retained'
+    elif license_name == 'CC BY 3.0' and entry['sourcePage'].startswith('https://commons.wikimedia.org/'):
+        # Separate, source-specific contract; the existing Vimeo gate is unchanged.
+        assert entry['exerciseId'] == 'Iron_Cross'
+        assert entry['sourcePage'] == 'https://commons.wikimedia.org/wiki/File:NCAA_Men%27s_Still_Rings_(2014)_Team_Finals,_Michigan,_Coached_by_Kurt_Golder.webm'
+        assert entry['licenseUrl'] == 'https://creativecommons.org/licenses/by/3.0/'
+        snapshot = entry['sourceMetadataSnapshot']
+        assert snapshot['provider'] == 'Wikimedia Commons' and snapshot['pageId'] == 58810733
+        assert snapshot['descriptionurl'] == entry['sourcePage']
+        assert snapshot['url'] == entry['sourceFile']
+        assert re.fullmatch(r'https://upload\.wikimedia\.org/wikipedia/commons/c/c8/NCAA_Men%27s_Still_Rings_%282014%29_Team_Finals%2C_Michigan%2C_Coached_by_Kurt_Golder\.webm\?utm_source=commons\.wikimedia\.org&utm_campaign=imageinfo&utm_content=original', entry['sourceFile'])
+        metadata = snapshot['extmetadata']
+        assert metadata['LicenseShortName']['value'] == 'CC BY 3.0'
+        assert metadata['License']['value'] == 'cc-by-3.0'
+        assert metadata['LicenseUrl']['value'].rstrip('/') + '/' == entry['licenseUrl']
+        assert metadata['Restrictions']['value'] == ''
+        assert snapshot['author'] == entry['author'] == 'Jerome Poynton'
+        assert snapshot['licenseReview'] == dict(status='reviewed', reviewer='Daphne Lantier', date='2017-05-19', originalVideoId='vQmEkwpinic')
+        assert re.fullmatch(r'[a-f0-9]{64}', snapshot['sourceRevisionSha256'])
+        assert entry['sourceSha256'] == snapshot['sourceSha256'] == '2a7bb94c1698e8984faf11448c3f3469324bcbbf4aede5cc19d0ef1236f2a337'
+        assert snapshot['size'] == snapshot['sourceBytes'] == entry['sourceBytes'] == 51791523
+        assert snapshot['acquisition'] == 'public-commons-original-webm'
+        assert entry['rightsReview']['licenseCheckedOn'] and entry['rightsReview']['useContext'] == 'integrated-instructional-app'
+        assert entry['rightsReview']['modelRelease'] and entry['rightsReview']['publisherBasis']
     elif license_name == 'CC BY 3.0':
         assert entry['licenseUrl'] == 'https://creativecommons.org/licenses/by/3.0/'
         match = re.fullmatch(r'https://vimeo\.com/(\d{6,12})', entry['sourcePage'])

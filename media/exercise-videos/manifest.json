@@ -9517,6 +9517,374 @@
         "ssim": 0.988589,
         "vmaf": "Not measured."
       }
+    },
+    {
+      "exerciseId": "Iron_Cross",
+      "title": "NCAA Men's Still Rings (2014) Team Finals, Michigan, Coached by Kurt Golder",
+      "origin": "filmed",
+      "author": "Jerome Poynton",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:NCAA_Men%27s_Still_Rings_(2014)_Team_Finals,_Michigan,_Coached_by_Kurt_Golder.webm",
+      "sourceMetadata": "https://commons.wikimedia.org/wiki/File:NCAA_Men%27s_Still_Rings_(2014)_Team_Finals,_Michigan,_Coached_by_Kurt_Golder.webm",
+      "sourceMetadataSnapshot": {
+        "size": 51791523,
+        "width": 1280,
+        "height": 720,
+        "duration": 128.084,
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/NCAA_Men%27s_Still_Rings_%282014%29_Team_Finals%2C_Michigan%2C_Coached_by_Kurt_Golder.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:NCAA_Men%27s_Still_Rings_(2014)_Team_Finals,_Michigan,_Coached_by_Kurt_Golder.webm",
+        "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/58810733",
+        "extmetadata": {
+          "DateTime": {
+            "value": "2017-05-12 12:53:55",
+            "source": "mediawiki-metadata",
+            "hidden": ""
+          },
+          "ObjectName": {
+            "value": "NCAA Men's Still Rings (2014) Team Finals, Michigan, Coached by Kurt Golder",
+            "source": "mediawiki-metadata"
+          },
+          "CommonsMetadataExtension": {
+            "value": 1.2,
+            "source": "extension",
+            "hidden": ""
+          },
+          "Categories": {
+            "value": "Files from external sources with reviewed licenses|Videos from YouTube|Videos from the United States|Uploaded with video2commons",
+            "source": "commons-categories",
+            "hidden": ""
+          },
+          "Assessments": {
+            "value": "",
+            "source": "commons-categories",
+            "hidden": ""
+          },
+          "ImageDescription": {
+            "value": "TEAM FINALS:  Sam Mikulak on Still Rings.\n<p>Coached by Kurt Golder.\nI see a lot of Newt Loken in Kurt's coaching. Bravo.\n</p>\nShot by Jerome Poynton",
+            "source": "commons-desc-page"
+          },
+          "DateTimeOriginal": {
+            "value": "2014-04-18",
+            "source": "commons-desc-page"
+          },
+          "Credit": {
+            "value": "<bdi lang=\"en\" dir=\"ltr\"><a href=\"//commons.wikimedia.org/wiki/Commons:YouTube_files\" title=\"Commons:YouTube files\">YouTube</a>: <a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=vQmEkwpinic\"><bdi lang=\"\">NCAA  Men's Still Rings (2014) Team Finals, Michigan, Coached by Kurt Golder</bdi></a> – View/save archived versions on <a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/*/https://www.youtube.com/watch?v=vQmEkwpinic\">archive.org</a></bdi>",
+            "source": "commons-desc-page"
+          },
+          "Artist": {
+            "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/user/jerrypoynton\">Jerome Poynton</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "CC BY 3.0",
+            "source": "commons-desc-page",
+            "hidden": ""
+          },
+          "UsageTerms": {
+            "value": "Creative Commons Attribution 3.0",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "true",
+            "source": "commons-desc-page",
+            "hidden": ""
+          },
+          "Attribution": {
+            "value": "Jerome Poynton",
+            "source": "commons-desc-page",
+            "hidden": ""
+          },
+          "LicenseUrl": {
+            "value": "https://creativecommons.org/licenses/by/3.0",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "True",
+            "source": "commons-desc-page",
+            "hidden": ""
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page",
+            "hidden": ""
+          },
+          "License": {
+            "value": "cc-by-3.0",
+            "source": "commons-templates",
+            "hidden": ""
+          }
+        },
+        "provider": "Wikimedia Commons",
+        "author": "Jerome Poynton",
+        "pageId": 58810733,
+        "sourceSha256": "2a7bb94c1698e8984faf11448c3f3469324bcbbf4aede5cc19d0ef1236f2a337",
+        "sourceBytes": 51791523,
+        "acquisition": "public-commons-original-webm",
+        "sourceRevisionSha256": "95f9feb4b6856ab2463697cf21f15b5ff6f578a4485cd85a13893ff4818c7521",
+        "licenseReview": {
+          "status": "reviewed",
+          "reviewer": "Daphne Lantier",
+          "date": "2017-05-19",
+          "originalVideoId": "vQmEkwpinic"
+        }
+      },
+      "sourceFile": "https://upload.wikimedia.org/wikipedia/commons/c/c8/NCAA_Men%27s_Still_Rings_%282014%29_Team_Finals%2C_Michigan%2C_Coached_by_Kurt_Golder.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourceBytes": 51791523,
+      "sourceSha256": "2a7bb94c1698e8984faf11448c3f3469324bcbbf4aede5cc19d0ef1236f2a337",
+      "license": "CC BY 3.0",
+      "adaptationLicense": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "rightsReview": {
+        "licenseCheckedOn": "2026-11-30",
+        "useContext": "integrated-instructional-app",
+        "publisherBasis": "Commons identifies Jerome Poynton as filming author and links his original upload. YouTube CC-BY template and independent Commons license review by Daphne Lantier dated2017-05-19 were read from the actual source revision; the footage is a continuous spectator-camera recording, not a broadcaster feed. No independent chain-of-title guarantee.",
+        "modelRelease": "Individual model/property/event releases not independently inspected. Attribution is not affiliation, coaching endorsement or an athlete/model-release guarantee.",
+        "restrictions": "Preserve author/source/CC BY3.0 licence and adaptation notice. No athlete, university, competition or venue endorsement claimed. Crop does not remove any original attribution watermark."
+      },
+      "changes": "Continuous original49.000–54.000s, static safe crop360x400 at460,120, no upscaling or colour correction, natural speed,24fps,H264 CRF22,silent faststart. No reverse, loop, synthetic frames, added text or background replacement. Poster is the actual2.500s frame of this final MP4.",
+      "filter": "crop=360:400:460:120,scale=360:400,setsar=1,fps=24,format=yuv420p",
+      "processingPlan": {
+        "sourceSha256": "2a7bb94c1698e8984faf11448c3f3469324bcbbf4aede5cc19d0ef1236f2a337",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:NCAA_Men%27s_Still_Rings_%282014%29_Team_Finals%2C_Michigan%2C_Coached_by_Kurt_Golder.webm",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "origin": "filmed",
+        "trimStart": 49.0,
+        "duration": 5.0,
+        "maxEdge": 960,
+        "crop": {
+          "x": 460,
+          "y": 120,
+          "width": 360,
+          "height": 400
+        }
+      },
+      "sourceProbe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "vp8",
+            "codec_long_name": "On2 VP8",
+            "profile": "0",
+            "codec_type": "video",
+            "codec_tag_string": "[0][0][0][0]",
+            "codec_tag": "0x0000",
+            "width": 1280,
+            "height": 720,
+            "coded_width": 1280,
+            "coded_height": 720,
+            "closed_captions": 0,
+            "film_grain": 0,
+            "has_b_frames": 0,
+            "sample_aspect_ratio": "1:1",
+            "display_aspect_ratio": "16:9",
+            "pix_fmt": "yuv420p",
+            "level": -99,
+            "field_order": "progressive",
+            "refs": 1,
+            "r_frame_rate": "30000/1001",
+            "avg_frame_rate": "30000/1001",
+            "time_base": "1/1000",
+            "start_pts": 3,
+            "start_time": "0.003000",
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "vorbis",
+            "codec_long_name": "Vorbis",
+            "codec_type": "audio",
+            "codec_tag_string": "[0][0][0][0]",
+            "codec_tag": "0x0000",
+            "sample_fmt": "fltp",
+            "sample_rate": "44100",
+            "channels": 1,
+            "channel_layout": "mono",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/1000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "extradata_size": 3920,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            }
+          }
+        ],
+        "format": {
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "matroska,webm",
+          "format_long_name": "Matroska / WebM",
+          "start_time": "0.000000",
+          "duration": "128.084000",
+          "size": "51791523",
+          "bit_rate": "3234847",
+          "probe_score": 100,
+          "tags": {
+            "encoder": "Lavf57.25.100"
+          }
+        }
+      },
+      "trimStart": 49.0,
+      "trimDuration": 5.0,
+      "durationReason": "Five continuous seconds show the horizontal-strength transition into the vertical iron-cross hold, sustained arms-out hold and controlled lowering into overhead hang; the next tuck/swing is excluded.",
+      "referenceImage": {
+        "path": "media/exercises/Iron_Cross-960.webp",
+        "sha256": "c0c03d84b4aa7755f2510aa42111934273ea6023ab89dd5ab8297f9465bfc8ec"
+      },
+      "review": {
+        "method": "All120 actual final frames viewed chronologically in three contact sheets; native source keys, CRF22/24/26, unchanged catalogue photograph and full normal1x browser playback also inspected.",
+        "framesInspected": 120,
+        "visualConsistency": true,
+        "jointsVisible": true,
+        "cameraReadable": true,
+        "rightsChecked": true,
+        "noAssistance": true,
+        "noAddedLoad": true,
+        "independentTrainer": "pending",
+        "physicalDevices": "pending",
+        "limitations": "Rear three-quarter competition view, modest original subject resolution, mild original camera movement, audience and venue light streaks. Both rings, extended arms and full body remain visible. Fine finger placement and exact joint angles cannot be certified from this view. Entry is from a horizontal strength element and exit lowers to hang; this is not a beginner setup lesson. Original arena and dark uniform differ from the front-view catalogue gym photo. No independent trainer or physical-phone acceptance claimed."
+      },
+      "variants": [
+        {
+          "path": "media/exercise-videos/iron-cross-real-v1.mp4",
+          "crf": 22,
+          "bytes": 319427,
+          "sha256": "275b8bb3074ea1389578c61e13d77d9c3a3ffb41bacee16c32177e95a6d678ce",
+          "duration": 5.0,
+          "frames": 120,
+          "fps": "24/1",
+          "width": 360,
+          "height": 400,
+          "codec": "h264",
+          "pixelFormat": "yuv420p",
+          "audio": false,
+          "faststart": true,
+          "ssim": 0.983908,
+          "encoderOptions": "libx264 -preset slow -crf 22 -profile:v main -level 3.1 -pix_fmt yuv420p -an -map_metadata -1 -movflags +faststart"
+        }
+      ],
+      "poster": {
+        "path": "media/exercise-videos/iron-cross-real-v1-poster.jpg",
+        "bytes": 24071,
+        "sha256": "52524af8675959661691dd740a1445bb7591c3fe8ce1980988a275f0ecc92f1f",
+        "width": 360,
+        "height": 400,
+        "sourceVideoSha256": "275b8bb3074ea1389578c61e13d77d9c3a3ffb41bacee16c32177e95a6d678ce",
+        "sourceTime": 2.5,
+        "description": "JPEG decoded from actual hold frame2.500s of final MP4; not the AI catalogue photograph."
+      },
+      "visualStandard": {
+        "version": "4.1",
+        "status": "accepted-internal",
+        "reviewedOn": "2026-11-30",
+        "comparison": "qa/evidence/iron-cross-real-v1.jpg",
+        "comparisonSha256": "f2896fa2f676474cfcb648a2e0e47d5bc47f16687b36b2cdcdc63bff6691f7f1",
+        "motion": {
+          "continuous": true,
+          "naturalSpeed": true,
+          "fullMovement": true,
+          "synthetic": false,
+          "demonstrationScope": "competition-horizontal-strength-entry-iron-cross-hold-lowering-to-hang"
+        },
+        "acceptanceBasis": "Exact unassisted rings skill, visible whole body and natural entry/hold/exit prioritized. Source/camera/arena differences disclosed; no claim of identical styling, fine joint-angle certification or beginner instruction."
+      },
+      "compression": {
+        "reference": "FFV1 lossless after identical crop/scale/FPS, aligned settb=1/24,setpts=N SSIM; SSIM is not a technique score.",
+        "candidates": [
+          {
+            "path": "candidate-c22.mp4",
+            "crf": 22,
+            "bytes": 319427,
+            "sha256": "275b8bb3074ea1389578c61e13d77d9c3a3ffb41bacee16c32177e95a6d678ce",
+            "duration": 5.0,
+            "frames": 120,
+            "fps": "24/1",
+            "width": 360,
+            "height": 400,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.983908
+          },
+          {
+            "path": "candidate-c24.mp4",
+            "crf": 24,
+            "bytes": 242696,
+            "sha256": "0afdf94ffad88d9325b323cd69bba707b77d098f35cb4f92b5847255c9c34e15",
+            "duration": 5.0,
+            "frames": 120,
+            "fps": "24/1",
+            "width": 360,
+            "height": 400,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.98056
+          },
+          {
+            "path": "candidate-c26.mp4",
+            "crf": 26,
+            "bytes": 184397,
+            "sha256": "6be9fd8e0dbdb689a9be5a1def0df856bbe6c4c20d569165dd6d54dc0f681b51",
+            "duration": 5.0,
+            "frames": 120,
+            "fps": "24/1",
+            "width": 360,
+            "height": 400,
+            "codec": "h264",
+            "pixelFormat": "yuv420p",
+            "audio": false,
+            "faststart": true,
+            "ssim": 0.976408
+          }
+        ],
+        "selectedCrf": 22,
+        "ssim": 0.983908,
+        "vmaf": "Not measured."
+      }
     }
   ],
   "productionPolicy": {
@@ -9527,16 +9895,31 @@
     "durationMode": "complete-natural-movement",
     "fps": "24/1",
     "audio": false,
-    "status": "33-clips-internal-review-accepted-requested-five-partial",
-    "scope": "New requested five: 2 qualified additions delivered; 3 remain source-blocked. Existing31 entries/media preserved; 15 active exercises still have no video. Task2.4 remains partial; independent trainer and physical-device acceptance pending.",
-    "audit": "QA-VIDEO-BATCH-32.md",
+    "status": "34-clips-internal-review-accepted-v6-partial",
+    "scope": "Owner v6.0 request for all15 missing:1 qualified addition,14 remain source-blocked. Existing33 entries and media preserved;14 active exercises still have no video. Task2.4 remains partial; trainer and physical-device acceptance pending.",
+    "audit": "QA-VIDEO-V6-34.md",
     "authorizedBatch": [
-      "Spinal_Stretch",
-      "Standing_Hip_Circles"
+      "Seated_Overhead_Stretch",
+      "Dynamic_Chest_Stretch",
+      "Bar_Muscle_Up",
+      "Hollow_Body_Hold",
+      "Skin_the_Cat",
+      "Archer_Pushups",
+      "Dragon_Flag",
+      "Tuck_Planche",
+      "Back_Lever",
+      "Human_Flag",
+      "Front_Lever",
+      "Straddle_Planche",
+      "Full_Planche",
+      "One_Arm_Pull_Up",
+      "Iron_Cross"
     ],
-    "requestedBatchSize": 5,
-    "deliveredBatchSize": 2,
-    "pendingBatchSize": 3
+    "requestedBatchSize": 15,
+    "deliveredBatchSize": 1,
+    "pendingBatchSize": 14,
+    "requestBaseline": "0196b04c8df7939dba92dec9c81c6a31fb24f9cd",
+    "requestBaselineVideoCount": 33
   },
   "retiredEntries": [
     {

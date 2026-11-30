@@ -154,8 +154,8 @@ def main():
             expected=ENTRIES[0]['variants'][0]
             await_seed=page.evaluate('''async paths=>{for(const [name,path] of paths){const c=await caches.open(name);await c.put(path,await fetch(path));}await caches.open('forme-mobile-v0169-videos25');}''',[['forme-video-v0143-dips2',expected['path']],['forme-media-v029-optimized','media/exercises/Plank-480.webp'],['forme-audio-v0150-original1','media/yoga-music/calm-v1.m4a']])
             # The actual activate handler is exercised via a fresh SW script URL, not by synthetic cache deletion.
-            page.evaluate('async()=>{const r=await navigator.serviceWorker.register("service-worker.js?qa-upgrade=0171",{scope:"./"});await r.update();}')
-            wait(page,'()=>navigator.serviceWorker.controller?.scriptURL.includes("qa-upgrade=0171")&&navigator.serviceWorker.controller.state==="activated"')
+            page.evaluate('async()=>{const r=await navigator.serviceWorker.register("service-worker.js?qa-upgrade=0172",{scope:"./"});await r.update();}')
+            wait(page,'()=>navigator.serviceWorker.controller?.scriptURL.includes("qa-upgrade=0172")&&navigator.serviceWorker.controller.state==="activated"')
             result=page.evaluate('''async()=>{const names=await caches.keys();return {oldShell:names.includes('forme-mobile-v0169-videos25'),video:!!await(await caches.open('forme-video-v0143-dips2')).match('media/exercise-videos/parallel-bar-dips-v2.mp4'),image:!!await(await caches.open('forme-media-v029-optimized')).match('media/exercises/Plank-480.webp'),audio:!!await(await caches.open('forme-audio-v0150-original1')).match('media/yoga-music/calm-v1.m4a')};}''')
             assert result==dict(oldShell=False,video=True,image=True,audio=True),result
             REPORT['upgrade']=result;REPORT['csp']+=page.evaluate('qaVideoCsp');ctx.close()

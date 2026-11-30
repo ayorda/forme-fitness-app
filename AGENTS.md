@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.1 / two of the new requested five
+## Current scope checkpoint — v0.17.2 / v6 all15, one qualified rings clip
+
+- Owner v6.0 explicitly authorizes all15 missing clips, superseding the previousfive batch boundary. Iron_Cross only added;1/15 request,34/48 coverage,14 still source/accuracy blocked. Whole13/20 foundations+7 unfinished/shared acceptance and partial2.4 unchanged. No automatic count of prior33 toward this request.
+- Jerome Poynton original Commons WebM, CC BY3.0 with actual Commons license review by Daphne Lantier2017-05-19. Continuous49–54s static safe crop360x400/no upscale/no grade,5s/120frames/319427B/H264/24fps/noaudio/faststart. All120 final frames/native keys/photo/CRF and normal1x reviewed internally. Hold-frame JPEG at2.5s; rear three-quarter arena view, limited grip detail and competition-entry limits visible BG/EN/DE. Trainer/physical devices pending.
+- Preserve entire app outside our pre-PR51 exerciseVideo(), allCSS/DOCS/image manifest/156image bytes/old33 entries+assets and catalogue fields. That owned function gains only an exact-source Commons BY3 contract; no generic license bypass. Shell0172-videos34;app/data/interface?v0172; existing VIDEO_CACHE0143 plus68 immutable lazy video/poster URLs. No Auth/backend/sync/data/AI/credits/paid changes. Verify exact main/CI/Pages/public before publication claims. See QA-VIDEO-V6-34.md.
+
+## Previous scope checkpoint — v0.17.1 / two of the new requested five
 
 - New owner request is FIVE after verified v0.17.0, not another ten or the old remaining five. Source-qualified additions: Spinal_Stretch and Standing_Hip_Circles. Current request2/5;3 remain BLOCKED by exact licensed sources.33/48 coverage,15 without video. Task2.4 partial; whole13/20 foundations+7 unfinished/shared acceptance unchanged. Do not count this as five delivered or start another batch.
 - Two actual CC BY3.0/public/unpassworded/unencrypted Vimeo sources; bounded consecutive HLS fragments remuxed without re-encoding for private source acquisition. Explicit global-time ranges/init+fragment hashes and full-source-container limitation; source-native frame-aligned trims. MP4/H264/24fps/noaudio/each<1MiB,1112753B total,1566frames/65.25s. All final frames/native keys/photo/CRF and normal1x playback reviewed. Seated clip frames only upper body/chair; feet/setup unshown; hip clip two circles/one leg with foot resets. BG/EN/DE limits visible. No trainer/physical-phone certification.
