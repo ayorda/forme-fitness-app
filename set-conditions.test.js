@@ -101,6 +101,40 @@ test('CSV adds condition columns when needed, preserves decimal precision and es
  assert.ok(old.startsWith('\uFEFFdate,type,name,metric,value,kcal,protein_g,carbs_g,fat_g,fiber_g\r\n'));
 });
 
+test('CSV blocks formula prefixes hidden behind control characters and whitespace',()=>{
+ const prefixes=['\u0000','\u0001','\u000b','\u001f','\u007f','\u0085','\n',' ','\u00a0','\ufeff',' \u0000\t\n'];
+ for(const prefix of prefixes)for(const formula of ['=1+1','+1+1','-1+1','@SUM(1)']){
+  const title=prefix+formula;
+  const csv=core.exportActivityCsv({nutritionEntries:[{date,title,itemsCount:1,kcal:123.4,protein:5,carbs:6,fat:7,fiber:8}]});
+  const escaped="'"+title;
+  const cell=/[",\r\n]/.test(escaped)?'"'+escaped.replace(/"/g,'""')+'"':escaped;
+  assert.ok(csv.includes(',nutrition,'+cell+',meal,1,123.4,5,6,7,8\r\n'),JSON.stringify(title));
+ }
+});
+
+test('CSV protects every free-text export field while preserving ordinary text and numeric columns',()=>{
+ const csv=core.exportActivityCsv({
+  sessions:[{date,title:'\u0000=1+1',minutes:12}],
+  sets:[{date,title:'\n+1+1',kind:'reps',value:8,weightKg:12.55,assistance:' \u0000@SUM(1)'}],
+  nutritionEntries:[{date,title:'Обяд, "Protein"\n2026',itemsCount:2,kcal:540.4,protein:48.2,carbs:52.1,fat:11.3,fiber:6.8}]
+ });
+ assert.match(csv,/,workout,'\u0000=1\+1,minutes,12,,,,,,,\r\n/);
+ assert.match(csv,/,set,"'\n\+1\+1",reps,8,,,,,,12\.55,' \u0000@SUM\(1\)\r\n/);
+ assert.match(csv,/,nutrition,"Обяд, ""Protein""\n2026",meal,2,540\.4,48\.2,52\.1,11\.3,6\.8,,\r\n/);
+});
+
+test('CSV formula neutralization preserves imported meal names in storage and JSON backups',()=>{
+ const a=setup(),name='\u0000=1+1';
+ const nutrition={version:1,goal:{kcal:2000,protein:100},entries:[{id:'csv-safe-meal',date,name,items:[{id:'rice',grams:'150'}]}]};
+ const text=JSON.stringify({app:'FORME',version:1,data:{'forme-nutrition-v1':JSON.stringify(nutrition)}});
+ assert.equal(a.backup.importData(a.storage,text),true);
+ const before=a.data['forme-nutrition-v1'];
+ const csv=core.exportActivityCsv({nutritionEntries:JSON.parse(before).entries.map(e=>({date:e.date,title:e.name,itemsCount:e.items.length}))});
+ assert.ok(csv.includes(",nutrition,'\u0000=1+1,meal,1,"));
+ assert.equal(a.data['forme-nutrition-v1'],before);
+ assert.deepEqual(JSON.parse(JSON.parse(a.backup.exportData(a.storage)).data['forme-nutrition-v1']),nutrition);
+});
+
 test('exercise trends show daily bests in chronological order without mixing conditions',()=>{
  const rows=[{exerciseId:'Pullups',kind:'reps',date:'2026-11-14',value:10},{exerciseId:'Pullups',kind:'reps',date:'2026-11-01',value:5},{exerciseId:'Pullups',kind:'reps',date:'2026-11-07',value:7},{exerciseId:'Pullups',kind:'reps',date:'2026-11-07',value:6},{exerciseId:'Pullups',kind:'reps',date:'2026-11-07',value:100,weightKg:10}];
  assert.deepEqual(core.exerciseTrend(rows,'Pullups','reps'),[{date:'2026-11-01',value:5,count:1},{date:'2026-11-07',value:7,count:2},{date:'2026-11-14',value:10,count:1}]);

@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.2 / v6 all15, one qualified rings clip
+## Current scope checkpoint — v0.17.3 / scoped CSV export security
+
+- Owner explicitly paused videos30Nov2026.34/48 remain available,14 unfinished; no new video/source/generation work in this release. Continue3.3.5 within original privacy/security review scope; whole13/20foundations+7/sharedacceptance and3.3technical3/6 remain unchanged.
+- Baselineff9d2b7. Real LibreOffice26.8 import of CSV meal name NUL+=1+1 becomes formula1+1/result2. Guard in own core.exportActivityCsv now prefixes formula-like text after leading whitespace/C0/C1 controls; records/JSON/ordinary text/numeric precision retained. No schema/Auth/sync/backend/media changes.
+- Entireapp/CSS/DOCS/data/media remain exact baseline; PR51rrusev548 features and authorship preserved. Shared shell/interface/SW change only release version and exactcore.js?v0173. CSV browser QA is added to existingCI; app/data remain?v0172, photos0165/CSS0166 unchanged. Verify local/CI/Pages/public before publication claims; QA-CSV-EXPORT.md records scope and limits.
+
+## Previous scope checkpoint — v0.17.2 / v6 all15, one qualified rings clip
 
 - Owner v6.0 explicitly authorizes all15 missing clips, superseding the previousfive batch boundary. Iron_Cross only added;1/15 request,34/48 coverage,14 still source/accuracy blocked. Whole13/20 foundations+7 unfinished/shared acceptance and partial2.4 unchanged. No automatic count of prior33 toward this request.
 - Jerome Poynton original Commons WebM, CC BY3.0 with actual Commons license review by Daphne Lantier2017-05-19. Continuous49–54s static safe crop360x400/no upscale/no grade,5s/120frames/319427B/H264/24fps/noaudio/faststart. All120 final frames/native keys/photo/CRF and normal1x reviewed internally. Hold-frame JPEG at2.5s; rear three-quarter arena view, limited grip detail and competition-entry limits visible BG/EN/DE. Trainer/physical devices pending.

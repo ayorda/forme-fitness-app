@@ -176,7 +176,8 @@ function relatedFoods(foods,currentId,limit=3){
 function exportActivityCsv({sessions=[],sets=[],nutritionEntries=[],from='',to=''}={}){
  const withDetails=(Array.isArray(sets)?sets:[]).some(s=>(Number(s?.weightKg)||0)>0||String(s?.assistance||'').trim());
  const inRange=date=>{const d=String(date||'');if(from&&d<from)return false;if(to&&d>to)return false;return true;};
- const cell=val=>{if(val===null||val===undefined||val==='')return '';let s=String(val);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;};
+ // Spreadsheet importers may discard leading controls before detecting formulas.
+ const cell=val=>{if(val===null||val===undefined||val==='')return '';let s=String(val);if(/^[\t\r]|^[\s\u0000-\u001f\u007f-\u009f]*[=+\-@]/u.test(s))s="'"+s;return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;};
  const round1=n=>Number.isFinite(Number(n))?Math.round(Number(n)*10)/10:'';
  const rows=[
   ...(Array.isArray(sessions)?sessions:[]).map(s=>({date:String(s?.date||''),cols:[s?.date,'workout',s?.title||s?.workoutId||'','minutes',round1(s?.minutes),'','','','','']})),
