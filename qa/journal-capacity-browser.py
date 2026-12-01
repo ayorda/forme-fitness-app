@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('FORME_JOURNAL_REPORT',ROOT/'qa-results/journal-capacity.json'))
 SHELL_CACHE=re.search(r"const CACHE = '([^']+)'",(ROOT/'service-worker.js').read_text())[1]
+JOURNAL_URLS={name:re.search(r'src="('+re.escape(name)+r'(?:\?v=\d+)?)"',(ROOT/'index.html').read_text())[1]for name in ['progress.js','nutrition-journal.js']}
 REPORT=dict(cases=[],errors=[],csp=[],productionRequests=[],upgrade=None)
 SEED="""()=>{if(!['http:','https:'].includes(location.protocol)||localStorage.getItem('qa-journal-seeded'))return;
 localStorage.setItem('qa-journal-seeded','true');
@@ -139,7 +140,7 @@ def main():
             page.evaluate("async()=>{const c=await caches.open('forme-mobile-v0174-safe-merge1');await c.put('progress.js',new Response('old synthetic journal cache fixture'));const r=await navigator.serviceWorker.register('service-worker.js?qa-journal-upgrade=0175',{scope:'./'});await r.update();}")
             page.wait_for_function('()=>navigator.serviceWorker.controller?.scriptURL.includes("qa-journal-upgrade=0175")&&navigator.serviceWorker.controller.state==="activated"')
             for name in ['progress.js','nutrition-journal.js']:
-                text=page.evaluate('async({cache,name})=>{const c=await caches.open(cache),r=await c.match(name+"?v=0175");return r?await r.text():null;}',dict(cache=SHELL_CACHE,name=name))
+                text=page.evaluate('async({cache,url})=>{const c=await caches.open(cache),r=await c.match(url);return r?await r.text():null;}',dict(cache=SHELL_CACHE,url=JOURNAL_URLS[name]))
                 assert text==(ROOT/name).read_text()
             assert not page.evaluate('async()=>(await caches.keys()).includes("forme-mobile-v0174-safe-merge1")') and snapshot(page)==before
             REPORT['csp']+=page.evaluate('qaJournalCsp');REPORT['upgrade']=dict(oldCacheEvicted=True,newJournalBytesMatch=True,dataPreserved=True);c.close();browser.close()

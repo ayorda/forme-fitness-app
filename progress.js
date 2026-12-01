@@ -61,7 +61,8 @@ function read(storage){
 function create(storage){
  let state=read(storage);
  const copy=()=>JSON.parse(JSON.stringify(state));
- const persist=next=>{try{storage.setItem(key,JSON.stringify(next));state=next;return true;}catch{return false;}};
+ // Match the existing archive value limit; allow old oversized history to shrink.
+ const persist=next=>{try{const text=JSON.stringify(next);if(text.length>2_000_000&&text.length>JSON.stringify(state).length)return false;storage.setItem(key,text);state=next;return true;}catch{return false;}};
  const unique=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
  function recordWorkout(workoutId,date=dateKey(new Date()),minutes=0){
   if(!validId(workoutId)||!validDate(date)||typeof minutes!=='number'||!Number.isFinite(minutes)||minutes<0||minutes>600||state.sessions.length>=5000)return false;

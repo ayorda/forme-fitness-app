@@ -32,7 +32,8 @@ function create(storage,foods,core){
   }
  }catch{}
  const copy=()=>JSON.parse(JSON.stringify(state));
- const persist=next=>{try{storage.setItem(key,JSON.stringify(next));state=next;return true;}catch{return false;}};
+ // Match the existing archive value limit; allow old oversized history to shrink.
+ const persist=next=>{try{const text=JSON.stringify(next);if(text.length>2_000_000&&text.length>JSON.stringify(state).length)return false;storage.setItem(key,text);state=next;return true;}catch{return false;}};
  const total=items=>core.sumMeal(items,foods);
  function add(date,items,name=''){
   if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70||state.entries.length>=5000)return false;
