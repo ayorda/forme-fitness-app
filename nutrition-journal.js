@@ -35,7 +35,7 @@ function create(storage,foods,core){
  const persist=next=>{try{storage.setItem(key,JSON.stringify(next));state=next;return true;}catch{return false;}};
  const total=items=>core.sumMeal(items,foods);
  function add(date,items,name=''){
-  if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70)return false;
+  if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70||state.entries.length>=5000)return false;
   const next=copy();next.entries.push({id:`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`,date,name,items:items.map(x=>({id:x.id,grams:String(x.grams)}))});return persist(next);
  }
  function update(id,date,items,name=''){

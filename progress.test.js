@@ -88,3 +88,35 @@ test('progress startup caps oversized session and set arrays safely',()=>{
  assert.equal(journal.get().sets.length,5000);
 });
 
+test('a full workout journal refuses additions without losing records after reopening',()=>{
+ const sessions=Array.from({length:5000},(_,i)=>({id:'capacity-'+i,workoutId:'cal-start',date:'2026-11-30',minutes:12}));
+ const sets=[{id:'legacy-set',exerciseId:'Handstand_Pushups',date:'2026-11-30',kind:'reps',value:8}];
+ const initial={'forme-progress-v1':JSON.stringify({version:1,goal:{workoutsPerWeek:4,minutesPerWeek:120},sessions,sets}),'forme-language':'de'};
+ const {journal,data}=apis(initial),before=JSON.stringify(journal.get());
+ assert.equal(journal.recordWorkout('yoga-flow','2026-12-01',15),false);
+ assert.deepEqual(data,initial);assert.equal(JSON.stringify(journal.get()),before);
+ assert.equal(JSON.stringify(apis(data).journal.get()),before);
+ assert.equal(journal.removeRecord('capacity-0'),true);
+ assert.equal(journal.recordWorkout('yoga-flow','2026-12-01',15),true);
+ const reopened=apis(data).journal.get();assert.equal(reopened.sessions.length,5000);
+ assert.equal(reopened.sessions.filter(x=>x.workoutId==='yoga-flow').length,1);
+ assert.equal(reopened.sessions.some(x=>x.id==='capacity-0'),false);
+ assert.equal(JSON.stringify(reopened.sets),JSON.stringify(sets));assert.equal(data['forme-language'],'de');
+ for(let i=1;i<5000;i++)assert.equal(reopened.sessions[i-1].id,'capacity-'+i);
+});
+
+test('the exact workout limit remains editable, restorable from JSON and independent of the set limit',()=>{
+ const sessions=Array.from({length:4999},(_,i)=>({id:'s-'+i,workoutId:'cal-start',date:'2026-11-30',minutes:12}));
+ const {journal,data}=apis({'forme-progress-v1':JSON.stringify({version:1,goal:{workoutsPerWeek:3,minutesPerWeek:90},sessions,sets:[]})});
+ assert.equal(journal.recordWorkout('yoga-flow','2026-12-01',15),true);
+ assert.equal(journal.recordWorkout('mobility-flow','2026-12-01',10),false);
+ assert.equal(journal.recordSet('Plank','seconds',45,'2026-12-01'),true);
+ assert.equal(journal.setGoal(4,120),true);
+ const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('backup.js','utf8'),context);
+ const backup=context.window.FORME_BACKUP,text=backup.exportData({getItem:k=>data[k]??null}),restored={};
+ assert.equal(backup.validate(JSON.parse(text)),true);
+ assert.equal(backup.importData({getItem:k=>restored[k]??null,setItem:(k,v)=>{restored[k]=v;},removeItem:k=>{delete restored[k];}},text),true);
+ assert.deepEqual(restored,data);assert.equal(apis(restored).journal.get().sessions.length,5000);
+ assert.equal(apis(restored).journal.get().sets.length,1);
+});
+

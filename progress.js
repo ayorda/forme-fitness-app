@@ -64,7 +64,7 @@ function create(storage){
  const persist=next=>{try{storage.setItem(key,JSON.stringify(next));state=next;return true;}catch{return false;}};
  const unique=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
  function recordWorkout(workoutId,date=dateKey(new Date()),minutes=0){
-  if(!validId(workoutId)||!validDate(date)||typeof minutes!=='number'||!Number.isFinite(minutes)||minutes<0||minutes>600)return false;
+  if(!validId(workoutId)||!validDate(date)||typeof minutes!=='number'||!Number.isFinite(minutes)||minutes<0||minutes>600||state.sessions.length>=5000)return false;
   const next=copy();next.sessions.push({id:unique(),workoutId,date,minutes:Math.round(minutes)});return persist(next);
  }
  function recordSet(exerciseId,kind,value,date=dateKey(new Date()),details={}){

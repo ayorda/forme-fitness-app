@@ -150,6 +150,8 @@ jobs:
         run: python qa/csv-export-browser.py
       - name: Safe JSON merge capacity, unchanged local data and offline restore
         run: python qa/archive-merge-browser.py
+      - name: Journal capacity, removal and retry, reload and offline JSON export
+        run: python qa/journal-capacity-browser.py
       - name: Reviewed exercise image decoding, bindings and offline cache upgrade
         run: python qa/exercise-images-browser.py
       - name: Reviewed real exercise clips, native playback, lazy loading and offline seek
@@ -166,6 +168,7 @@ jobs:
             qa-results/modal.json
             qa-results/csv-export.json
             qa-results/archive-merge.json
+            qa-results/journal-capacity.json
             qa-results/exercise-images.json
             qa-results/exercise-videos.json
             qa-results/videos/

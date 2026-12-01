@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.4 / safe bounded JSON merge
+## Current scope checkpoint — v0.17.5 / journal capacity persistence
+
+- Videos remain explicitly PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce; guard; tests/browser; main/CI/Pages/public. Baseline239a1cc. No media/source/generation/paid work.
+- Existing progress.recordWorkout and nutrition.add accepted record5001, but their loaders/exports kept only5000. Refuse additions at the existing limit before mutations; normal editing/goals/removal/retry retained. No schema/limit/backup/Auth/sync/backend changes; no automatic recovery of already discarded records. Generic existing error UI retained.
+- Preserve entire app/CSS/DOCS and rrusev548 PR51 features/authorship. Version only the two changed modules to?v0175 plus shell/interface release metadata; backup0174/core0173/app-data0172 remain. New journal browser QA joins CI; prior merge-QA uses actual shell-cache name. Verify exact main/CI/Pages/public before claiming release. See QA-JOURNAL-CAPACITY.md.
+
+## Previous scope checkpoint — v0.17.4 / safe bounded JSON merge
 
 - Owner videos pause remains34/48 with14 unfinished. Continue scoped3.3.5; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Baseline18095e5. No media/research/generation/paid work.
 - Own backup merge helpers could silently drop a local date at2000-map cap, skip incoming records and produce an over-size value. Build/preflight the complete candidate before writes; refuse overflow without mutation. Duplicates are checked before capacity; local conflict wins/ID collision handling/existing rollback retained. Existing validators/limits/schema/import/export remain unchanged.

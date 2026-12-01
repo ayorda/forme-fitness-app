@@ -9,6 +9,37 @@ function setup(initial={}){
  const {foods}=context.window.FORME_DATA,core=context.window.FORME_CORE;
  return {journal:context.window.FORME_NUTRITION_JOURNAL.create(storage,foods,core),data,foods,core};
 }
+
+test('a full nutrition journal refuses additions before a write and keeps every entry after reopening',()=>{
+ const entries=Array.from({length:5000},(_,i)=>({id:'capacity-'+i,date:'2026-11-30',name:'Meal '+i,items:[{id:'rice',grams:'100'}]}));
+ const initial={'forme-nutrition-v1':JSON.stringify({version:1,goal:{kcal:2200,protein:130},entries}),'forme-language':'de'};
+ const {journal,data}=setup(initial),before=JSON.stringify(journal.get());
+ assert.equal(journal.add('2026-12-01',[{id:'oats',grams:'80'}],'New meal'),false);
+ assert.deepEqual(data,initial);assert.equal(JSON.stringify(journal.get()),before);
+ assert.equal(JSON.stringify(setup(data).journal.get()),before);
+ assert.equal(journal.update('capacity-1','2026-11-30',[{id:'rice',grams:'125,5'}],'Edited meal'),true);
+ assert.equal(journal.remove('capacity-0'),true);
+ assert.equal(journal.add('2026-12-01',[{id:'oats',grams:'80'}],'New meal'),true);
+ const reopened=setup(data).journal.get();assert.equal(reopened.entries.length,5000);
+ assert.equal(reopened.entries.filter(x=>x.name==='New meal').length,1);
+ assert.equal(reopened.entries[0].name,'Edited meal');assert.equal(reopened.entries[0].items[0].grams,'125,5');
+ assert.equal(data['forme-language'],'de');
+ for(let i=1;i<5000;i++)assert.equal(reopened.entries[i-1].id,'capacity-'+i);
+});
+
+test('a nutrition entry at the exact limit survives JSON export/import and undo cannot overflow it',()=>{
+ const entries=Array.from({length:4999},(_,i)=>({id:'n-'+i,date:'2026-11-30',name:'Meal '+i,items:[{id:'rice',grams:'100'}]}));
+ const {journal,data}=setup({'forme-nutrition-v1':JSON.stringify({version:1,goal:{kcal:2000,protein:100},entries})});
+ assert.equal(journal.add('2026-12-01',[{id:'oats',grams:'80'}],'Last meal'),true);
+ const before=JSON.stringify(data);assert.equal(journal.restore([{id:'undo-new',date:'2026-12-01',name:'Undo meal',items:[{id:'rice',grams:'100'}]}]),false);
+ assert.equal(JSON.stringify(data),before);assert.equal(journal.setGoal(2200,130),true);
+ const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('backup.js','utf8'),context);
+ const backup=context.window.FORME_BACKUP,text=backup.exportData({getItem:k=>data[k]??null}),restored={};
+ assert.equal(backup.validate(JSON.parse(text)),true);
+ assert.equal(backup.importData({getItem:k=>restored[k]??null,setItem:(k,v)=>{restored[k]=v;},removeItem:k=>{delete restored[k];}},text),true);
+ assert.deepEqual(restored,data);assert.equal(setup(restored).journal.entries().length,5000);
+ assert.equal(setup(restored).journal.entries('2026-12-01')[0].name,'Last meal');
+});
 test('journal calculates grams, persists entries and supports editing and deletion',()=>{
  const app=setup(),date='2026-11-07';
  assert.equal(app.journal.add(date,[{id:'chicken',grams:'100'},{id:'rice',grams:'100'}],'Lunch'),true);
