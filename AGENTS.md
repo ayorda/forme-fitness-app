@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.6 / journal archive-size consistency
+## Current scope checkpoint — v0.17.7 / long progress notes
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded1.1: reproduce/ownership; scoped CSS wrapping; browser/a11y/protection; main/CI/Pages/public. Baseline7c6bcc4. No media/source/generation/paid work.
+- Valid110 unbroken assistance letters inflated390viewport to1168 and blocked native workout clicks. Row-only wrapping was insufficient: trend caption and set PR hint repeat the note. Four owned text surfaces now wrap without clipping, data changes or forced clicks; full notes, weights, records, goals, remove/Undo and JSON roundtrip remain.
+- Original row rules, renderExerciseTrend and set-hint markup were identical before/after RR PR51; entire app/models/DOCS/catalogue/media/Auth/sync/backend and original CSS byte prefix retained. Only own scoped CSS append; styles/interface?v0177, shell0177-progress-wrap1. App0175/progress-nutrition0176/backup0174/core0173/data0172 kept. Add real48-case UI/offline/JSON regression to CI. Verify exact main/CI/Pages/public before claiming release. See QA-PROGRESS-NOTES.md. This resolves the specific old note overflow, not full1.1/physical phone acceptance.
+
+## Previous scope checkpoint — v0.17.6 / journal archive-size consistency
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce; guard; tests/browser; main/CI/Pages/public. Baseline5527759. No media/source/generation/paid work.
 - Model persist could accept a <5000-record journal beyond existing backup's2,000,000 serialized UTF-16 code-unit limit; export then failed validation/import. Compare the candidate before writing. A supported journal may reach the exact limit, never grow past it. Existing oversized history remains readable; allow equal/shrinking writes, refuse growth, preserve quota-failure state. No trimming, migration or relaxed limits/validator. Oversized legacy JSON remains unsupported until reduced; no automatic recovery claim.

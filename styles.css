@@ -795,3 +795,6 @@
  .home-overview .home-stat{background:#fff;border-color:#ccc}
  .home-overview .home-stat dt,.home-overview .home-stat-value,.home-overview .home-stat-value>span,.home-overview .home-stat-detail{color:#111}
 }
+/* v0.17.7 — keep long journal notes within the original progress text columns. */
+.progress-entry>div:first-child,.pr-entry>div:first-child{min-width:0;overflow-wrap:anywhere}
+.exercise-trend .trend-caption,.progress-forms #set-best-hint{overflow-wrap:anywhere}
