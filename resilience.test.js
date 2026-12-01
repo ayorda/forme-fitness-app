@@ -2548,7 +2548,7 @@ test('Month selection can mark a single date as a rest day in one tap',()=>{
  app.click({dataset:{action:'plan-view',view:'month'}});
  app.click({dataset:{action:'plan-date',date:'18'}});
  const page=app.page();
- assert.match(page,/data-action="copy-date-rest" data-id="yoga-reset" data-date="2026-11-18" aria-label="Маркирай като почивен ден: 2026-11-18">Празен ден/);
+ assert.match(page,/data-action="copy-date-rest" data-id="yoga-reset" data-date="2026-11-18" aria-label="Празен ден: 2026-11-18">Празен ден/);
 
  app.click({dataset:{action:'copy-date-rest',id:'yoga-reset',date:'2026-11-18'}});
  assert.equal(JSON.parse(app.storage['forme-date-plans'])['2026-11-18'],'');

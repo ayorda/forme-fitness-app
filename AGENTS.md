@@ -24,7 +24,7 @@
 
 - Videos remain explicitly PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce; guard; tests/browser; main/CI/Pages/public. Baseline239a1cc. No media/source/generation/paid work.
 - Existing progress.recordWorkout and nutrition.add accepted record5001, but their loaders/exports kept only5000. Refuse additions at the existing limit before mutations; normal editing/goals/removal/retry retained. No schema/limit/backup/Auth/sync/backend changes; no automatic recovery of already discarded records. Generic existing error UI retained.
-- Preserve entire app/CSS/DOCS and rrusev548 PR51 features/authorship. Version only the two changed modules to?v0175 plus shell/interface release metadata; backup0174/core0173/app-data0172 remain. New journal browser QA joins CI; prior merge-QA uses actual shell-cache name. Verify exact main/CI/Pages/public before claiming release. See QA-JOURNAL-CAPACITY.md.
+- Preserve CSS/DOCS and rrusev548 PR51 features/authorship. CI exposed old BG rest-day label on month day1: monthSelection is byte-identical pre/post PR51; only its own aria-label now includes the visible localized short label and date. Entire rest of app is preserved. Version only the two changed modules to?v0175 plus shell/interface release metadata; backup0174/core0173/data0172 remain; app?v0175 plus shell0175-journal-cap2 is needed for the calendar label. New journal browser QA joins CI; prior merge-QA uses actual shell-cache name. Verify exact main/CI/Pages/public before claiming release. See QA-JOURNAL-CAPACITY.md.
 
 ## Previous scope checkpoint — v0.17.4 / safe bounded JSON merge
 
