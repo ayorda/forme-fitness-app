@@ -48,3 +48,28 @@ test('storage schema bidirectionally heals corrupted envelope entries and missin
  assert.equal(api.load('saved-meals',[])[0].name,'Dinner');
 });
 
+for(const name of ['date-plans','completed-workouts','saved-meals']){
+ const meals=name==='saved-meals',limit=meals?200:2000;
+ const item=i=>meals?{name:'Meal '+i,items:[{id:'rice',grams:'100'}]}:name==='date-plans'?'cal-start':{id:'cal-start',name:'Workout '+i};
+ const date=i=>new Date(Date.UTC(2010,0,i+1)).toISOString().slice(0,10);
+ const records=count=>meals?Array.from({length:count},(_,i)=>item(i)):Object.fromEntries(Array.from({length:count},(_,i)=>[date(i),item(i)]));
+ const append=(value,i)=>meals?[...value,item(i)]:{...value,[date(i)]:item(i)};
+ test(name+' refuses an overflowing candidate before either mirror or envelope write',()=>{
+  const prior=records(limit),store=storage({['forme-'+name]:JSON.stringify(prior),'forme-plan':'{"mon":"cal-start"}'}),api=create(store),before=JSON.stringify(store.data);let writes=0;
+  const set=store.setItem;store.setItem=(...args)=>{writes++;set(...args);};
+  assert.equal(api.save(name,append(prior,limit)),false);assert.equal(writes,0);assert.equal(JSON.stringify(store.data),before);
+  assert.deepEqual(JSON.parse(JSON.stringify(api.load(name,null))),prior);
+  assert.deepEqual(JSON.parse(JSON.stringify(create(store).load(name,null))),prior);
+ });
+ test(name+' accepts its exact limit and existing edits, then supports removal/retry and quota rollback',()=>{
+  const store=storage({['forme-'+name]:JSON.stringify(records(limit-1))}),api=create(store),full=records(limit);
+  assert.equal(api.save(name,full),true);
+  const edited=JSON.parse(JSON.stringify(full));if(meals)edited[0].name='Updated';else edited[date(0)]=name==='date-plans'?'yoga-flow':{id:'yoga-flow',name:'Updated'};
+  assert.equal(api.save(name,edited),true);
+  const smaller=JSON.parse(JSON.stringify(edited));if(meals)smaller.pop();else delete smaller[date(limit-1)];
+  assert.equal(api.save(name,smaller),true);assert.equal(api.save(name,append(smaller,limit)),true);
+  const before=JSON.stringify(store.data),loaded=JSON.stringify(api.load(name,null));store.failOn('forme-'+name);
+  assert.equal(api.save(name,full),false);assert.equal(JSON.stringify(store.data),before);assert.equal(JSON.stringify(api.load(name,null)),loaded);
+ });
+}
+

@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.7 / long progress notes
+## Current scope checkpoint — v0.17.8 / calendar and saved-meal capacity
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; preflight; model/browser/protection; main/CI/Pages/public. Baseline93aa9a0. No media/source/generation/paid work.
+- Native UI accepted calendar/completion2001 and saved meal201 with success, then JSON export dropped the new record. storage-schema.save now refuses above the existing2000/200 boundaries before envelope/mirror writes; keep prior state, exact limit/edit/remove/retry/quota rollback. No new schema/normalizer/backup limits, migration or recovery of previously lost records; old oversized/malformed data retain prior normalization behavior. Existing generic error UI remains.
+- Entire module was identical before/after RRPR51. Keep entireapp/CSS/DOCS/catalogue/media/Auth/sync/backend unchanged. Only owned storage helper preflight; storage-schema/interface?v0178 and shell0178-storage-cap1. App0175/CSS0177/progress-nutrition0176/backup0174/core0173/data0172 retained. Six new model tests (three fail before/three positive controls),36 native UI online/offline/actual JSON import scenarios. Dedicated parallel storage-capacity CI job; previous six jobs unchanged. Verify exact main/all7CI/Pages/public before claiming release. See QA-STORAGE-CAPACITY.md.
+
+## Previous scope checkpoint — v0.17.7 / long progress notes
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded1.1: reproduce/ownership; scoped CSS wrapping; browser/a11y/protection; main/CI/Pages/public. Baseline7c6bcc4. No media/source/generation/paid work.
 - Valid110 unbroken assistance letters inflated390viewport to1168 and blocked native workout clicks. Row-only wrapping was insufficient: trend caption and set PR hint repeat the note. Four owned text surfaces now wrap without clipping, data changes or forced clicks; full notes, weights, records, goals, remove/Undo and JSON roundtrip remain.

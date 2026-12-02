@@ -204,3 +204,24 @@ jobs:
           name: accessibility
           path: qa-results/a11y.json
           if-no-files-found: warn
+
+  storage-capacity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned native browser checks
+        run: |
+          python -m pip install -r qa/requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Calendar and saved-meal capacity, unchanged records and offline JSON import
+        run: python qa/storage-capacity-browser.py
+      - name: Upload synthetic storage capacity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storage-capacity
+          path: qa-results/storage-capacity.json
+          if-no-files-found: warn

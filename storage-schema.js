@@ -4,6 +4,7 @@
 const key='forme-user-v1';
 const names=['favorites','plan','date-plans','completed-workouts','current-meal','saved-meals','sound','theme','music'];
 const allowed=new Set(names);
+const overCapacity=(name,value)=>name==='saved-meals'?Array.isArray(value)&&value.length>200:(name==='date-plans'||name==='completed-workouts')&&value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>2000;
 const legacy=name=>'forme-'+name;
 function create(storage){
  function parseCandidate(raw){if(typeof raw!=='string')return undefined;try{const v=JSON.parse(raw);return v===null||v===undefined?undefined:v;}catch{return undefined;}}
@@ -30,7 +31,7 @@ function create(storage){
   }catch{}
   return fallback;
  }
- function save(name,value){if(!allowed.has(name))return false;const raw=JSON.stringify(value),next={...records,[name]:raw};let priorEnvelope,priorLegacy;try{priorEnvelope=storage.getItem(key);priorLegacy=storage.getItem(legacy(name));storage.setItem(key,JSON.stringify({version:1,records:next}));storage.setItem(legacy(name),raw);records=next;return true;}catch{try{if(priorEnvelope===null)storage.removeItem(key);else if(priorEnvelope!==undefined)storage.setItem(key,priorEnvelope);if(priorLegacy===null)storage.removeItem(legacy(name));else if(priorLegacy!==undefined)storage.setItem(legacy(name),priorLegacy);}catch{}return false;}}
+ function save(name,value){if(!allowed.has(name)||overCapacity(name,value))return false;const raw=JSON.stringify(value),next={...records,[name]:raw};let priorEnvelope,priorLegacy;try{priorEnvelope=storage.getItem(key);priorLegacy=storage.getItem(legacy(name));storage.setItem(key,JSON.stringify({version:1,records:next}));storage.setItem(legacy(name),raw);records=next;return true;}catch{try{if(priorEnvelope===null)storage.removeItem(key);else if(priorEnvelope!==undefined)storage.setItem(key,priorEnvelope);if(priorLegacy===null)storage.removeItem(legacy(name));else if(priorLegacy!==undefined)storage.setItem(legacy(name),priorLegacy);}catch{}return false;}}
  return Object.freeze({load,save,key});
 }
 root.FORME_STORAGE_SCHEMA=Object.freeze({create,key,names});
