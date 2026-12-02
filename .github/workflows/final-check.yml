@@ -218,10 +218,14 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Calendar and saved-meal capacity, unchanged records and offline JSON import
         run: python qa/storage-capacity-browser.py
+      - name: Saved-meal tags, native Undo, repair and offline JSON import
+        run: python qa/meal-tags-browser.py
       - name: Upload synthetic storage capacity evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: storage-capacity
-          path: qa-results/storage-capacity.json
+          path: |
+            qa-results/storage-capacity.json
+            qa-results/meal-tags.json
           if-no-files-found: warn

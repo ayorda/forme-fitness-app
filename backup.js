@@ -50,7 +50,7 @@ function exportValue(key,value){
    return JSON.stringify(parsed.filter(x=>validObject(x)&&id(x.id)&&grams(x.grams)).slice(0,100).map(x=>({id:x.id,grams:String(x.grams)})));
   }
   if(key==='forme-saved-meals'&&Array.isArray(parsed)){
-   const cleaned=parsed.slice(0,200).filter(x=>validObject(x)&&typeof x.name==='string'&&x.name.trim()&&x.name.trim().length<=70&&Array.isArray(x.items)).map(x=>({name:x.name.trim(),items:x.items.filter(i=>validObject(i)&&id(i.id)&&grams(i.grams)).map(i=>({id:i.id,grams:String(i.grams)}))})).filter(x=>journalItems(x.items));
+   const cleaned=parsed.slice(0,200).filter(x=>validObject(x)&&typeof x.name==='string'&&x.name.trim()&&x.name.trim().length<=70&&Array.isArray(x.items)).map(x=>({name:x.name.trim(),items:x.items.filter(i=>validObject(i)&&id(i.id)&&grams(i.grams)).map(i=>({id:i.id,grams:String(i.grams)})),...(typeof x.tag==='string'&&/^[a-z]{2,12}$/.test(x.tag)?{tag:x.tag}:{})})).filter(x=>journalItems(x.items));
    return JSON.stringify(cleaned);
   }
   if(key==='forme-progress-v1'&&parsed?.version===1&&validObject(parsed)){

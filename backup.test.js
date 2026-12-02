@@ -15,6 +15,28 @@ function refusedMerge(current,incoming){
  assert.equal(writes,0,'refusal happens before the first storage mutation');
  assert.equal(JSON.stringify(target.data),before,'every original record and preference is retained');
 }
+test('repairing a damaged saved-meal list keeps valid optional tags in both archive copies',()=>{
+ const meals=['train','light','breakfast','lunch','dinner','snack','custom'].map((tag,i)=>({name:'Meal '+i,items:[{id:'rice',grams:'100'}],tag}));
+ meals.push({name:'Untagged',items:[{id:'oats',grams:'80'}]});
+ const raw=JSON.stringify([...meals,{name:'Invalid neighbor',items:[{id:'rice',grams:'-1'}]}]);
+ const source=storage({'forme-saved-meals':raw,'forme-user-v1':JSON.stringify({version:1,records:{'saved-meals':raw,plan:'{"mon":"cal-start"}'}})}),before=JSON.stringify(source.data),text=backup.exportData(source),archive=JSON.parse(text);
+ assert.equal(backup.validate(archive),true);assert.deepEqual(JSON.parse(archive.data['forme-saved-meals']),meals);
+ assert.deepEqual(JSON.parse(JSON.parse(archive.data['forme-user-v1']).records['saved-meals']),meals);assert.equal(JSON.stringify(source.data),before);
+ const restored=storage({});assert.equal(backup.importData(restored,text),true);assert.deepEqual(JSON.parse(restored.data['forme-saved-meals']),meals);
+});
+test('saved-meal repair omits unsupported tag shapes without changing valid meal contents',()=>{
+ const badTags=[null,7,{},[],true,'','UPPER','x','toolongtagvalue','<script>'];
+ const rows=badTags.map((tag,i)=>({name:'Meal '+i,items:[{id:'rice',grams:'100'}],tag}));rows.push({name:'Bad',items:[{id:'rice',grams:'-1'}]});
+ const archive=JSON.parse(backup.exportData(storage({'forme-saved-meals':JSON.stringify(rows)}))),clean=JSON.parse(archive.data['forme-saved-meals']);
+ assert.equal(backup.validate(archive),true);assert.deepEqual(clean,badTags.map((_,i)=>({name:'Meal '+i,items:[{id:'rice',grams:'100'}]})));
+});
+test('valid tagged archives remain byte-exact and repeated merge retains the existing local tag',()=>{
+ const local=[{name:'Meal',items:[{id:'rice',grams:'100'}],tag:'breakfast'}],raw=JSON.stringify(local),target=storage({'forme-saved-meals':raw});
+ assert.equal(JSON.parse(backup.exportData(target)).data['forme-saved-meals'],raw);
+ const incoming=JSON.stringify({app:'FORME',version:1,data:{'forme-saved-meals':JSON.stringify([{...local[0],tag:'lunch'},{name:'New',items:[{id:'oats',grams:'80'}],tag:'snack'}])}});
+ assert.equal(backup.mergeData(target,incoming),true);assert.equal(backup.mergeData(target,incoming),true);
+ assert.deepEqual(JSON.parse(target.data['forme-saved-meals']),[...local,{name:'New',items:[{id:'oats',grams:'80'}],tag:'snack'}]);
+});
 test('full date maps cannot lose an existing local date when another archive adds a date',()=>{
  for(const key of ['forme-plan','forme-date-plans','forme-completed-workouts']){
   const value=key==='forme-completed-workouts'?{id:'cal-start',name:'Existing workout'}:'cal-start';

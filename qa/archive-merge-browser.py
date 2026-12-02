@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('FORME_MERGE_REPORT',ROOT/'qa-results/archive-merge.json'))
 SHELL_CACHE=re.search(r"const CACHE = '([^']+)'",(ROOT/'service-worker.js').read_text())[1]
+BACKUP_URL=re.search(r'src="(backup\.js(?:\?v=\d+)?)"',(ROOT/'index.html').read_text())[1]
 REPORT=dict(cases=[],errors=[],csp=[],productionRequests=[],upgrade=None)
 SEED="""()=>{if(!['http:','https:'].includes(location.protocol)||localStorage.getItem('qa-merge-seeded'))return;
 localStorage.setItem('qa-merge-seeded','true');
@@ -109,7 +110,7 @@ def main():
             c=browser.new_context(bypass_csp=False);observe(c);page=c.new_page();page.goto(base+'#progress');page.wait_for_function('()=>!!navigator.serviceWorker.controller');before=snapshot(page)
             page.evaluate("async()=>{const c=await caches.open('forme-mobile-v0173-csv-safe1');await c.put('backup.js?v=0150',new Response('old synthetic backup cache fixture'));const r=await navigator.serviceWorker.register('service-worker.js?qa-merge-upgrade=0174',{scope:'./'});await r.update();}")
             page.wait_for_function('()=>navigator.serviceWorker.controller?.scriptURL.includes("qa-merge-upgrade=0174")&&navigator.serviceWorker.controller.state==="activated"')
-            result=page.evaluate("async shellCache=>{const names=await caches.keys();const r=await(await caches.open(shellCache)).match('backup.js?v=0174');return {old:names.includes('forme-mobile-v0173-csv-safe1'),text:r?await r.text():null};}",SHELL_CACHE)
+            result=page.evaluate("async({shellCache,url})=>{const names=await caches.keys();const r=await(await caches.open(shellCache)).match(url);return {old:names.includes('forme-mobile-v0173-csv-safe1'),text:r?await r.text():null};}",dict(shellCache=SHELL_CACHE,url=BACKUP_URL))
             assert not result['old'] and result['text']==(ROOT/'backup.js').read_text() and snapshot(page)==before
             REPORT['csp']+=page.evaluate('qaMergeCsp');REPORT['upgrade']=dict(oldCacheEvicted=True,newBackupBytesMatch=True,dataPreserved=True);c.close();browser.close()
         assert len(REPORT['cases'])==36 and not REPORT['errors']and not REPORT['csp']and not REPORT['productionRequests'],REPORT

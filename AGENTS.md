@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.8 / calendar and saved-meal capacity
+## Current scope checkpoint — v0.17.9 / saved-meal tag preservation
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; preserve tags; model/browser/protection; main/CI/Pages/public. Baselined170add. No media/source/generation/paid work.
+- Native delete/Undo lost a saved-meal tag after reload. Existing export repair also lost valid tags when a different damaged record forced fallback; NORMAL VALID export already kept tags and remains byte-exact. Preserve tag in two own Undo handlers and same valid tag rule as existing state normalizer in own repair mapper. Keep names/items/positions, retry snapshot, no-tag/custom cases. No schema/validator/import/merge-identity/limits/storage/Auth/sync/backend changes; no recovery of earlier lost tags, no multilevel/persistent Undo.
+- Two handler lines and repair mapper identical before/after RRPR51. Entire rest of app/backup and allCSS/DOCS/catalogue/media/normalizers/storage/Auth/sync/backend retained. App/backup/interface?v0179, shell0179-meal-tags1;CSS0177/storage0178/progress-nutrition0176/core0173/data0172 retained. Five new model tests (three fail before/two positive controls),24 actual tag/Undo/repair/JSON/filter cases. Add tag QA to existing parallel storage CI job; preserve prior7jobs/checks. Verify exact main/all7CI/Pages/public before claiming release. See QA-MEAL-TAGS.md.
+
+## Previous scope checkpoint — v0.17.8 / calendar and saved-meal capacity
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; preflight; model/browser/protection; main/CI/Pages/public. Baseline93aa9a0. No media/source/generation/paid work.
 - Native UI accepted calendar/completion2001 and saved meal201 with success, then JSON export dropped the new record. storage-schema.save now refuses above the existing2000/200 boundaries before envelope/mirror writes; keep prior state, exact limit/edit/remove/retry/quota rollback. No new schema/normalizer/backup limits, migration or recovery of previously lost records; old oversized/malformed data retain prior normalization behavior. Existing generic error UI remains.

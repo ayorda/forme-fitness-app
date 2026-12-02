@@ -100,3 +100,22 @@ test('saving a meal focuses its destination tab',()=>{
  assert.equal(focused,true);
  assert.equal(a.nodes.toast.textContent,'Храненето е запазено.');
 });
+
+test('delete and Undo retain every existing saved-meal tag, item, name and position',()=>{
+ const meals=['train','light','breakfast','lunch','dinner','snack','custom',null].map((tag,i)=>({name:'Meal '+i,items:[{id:'rice',grams:'125'}],...(tag?{tag}:{})}));
+ const data={'forme-saved-meals':JSON.stringify(meals)},a=boot('#nutrition',data);
+ const click=(action,index)=>a.handlers.click({target:{closest:()=>({dataset:{action,...(index===undefined?{}:{index:String(index)})}})}});
+ for(let i=0;i<meals.length;i++){
+  click('delete-saved-meal',i);assert.equal(JSON.parse(data['forme-saved-meals']).length,meals.length-1);
+  click('saved-meal-undo');assert.deepEqual(JSON.parse(data['forme-saved-meals']),meals);
+ }
+ assert.deepEqual(JSON.parse(data['forme-saved-meals']),meals);
+});
+
+test('a failed saved-meal Undo keeps its complete tagged snapshot available for retry',()=>{
+ const meals=[{name:'Tagged',items:[{id:'rice',grams:'100'}],tag:'breakfast'},{name:'Keep',items:[{id:'oats',grams:'80'}],tag:'lunch'}];
+ const data={'forme-saved-meals':JSON.stringify(meals)},a=boot('#nutrition',data),click=action=>a.handlers.click({target:{closest:()=>({dataset:{action,index:'0'}})}});
+ click('delete-saved-meal');const prior=data['forme-saved-meals'];Object.defineProperty(data,'forme-saved-meals',{configurable:true,get:()=>prior,set(){throw Error('quota');}});
+ click('saved-meal-undo');assert.equal(data['forme-saved-meals'],prior);
+ Object.defineProperty(data,'forme-saved-meals',{configurable:true,writable:true,value:prior});click('saved-meal-undo');assert.deepEqual(JSON.parse(data['forme-saved-meals']),meals);
+});
