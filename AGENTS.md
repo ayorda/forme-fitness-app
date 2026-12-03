@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.17.9 / saved-meal tag preservation
+## Current scope checkpoint — v0.18.0 / current-meal capacity and lossless row Undo
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; guard and Undo; model/browser/protection; main/CI/Pages/public. Baseline5fe7e95. No media/source/generation/paid work.
+- Native add accepted row101 while reload UI/JSON kept100; underlying old101-row value was not automatically erased on reload. Row Undo at100 silently discarded the last existing row. Own storage preflight now enforces existing current-meal100 limit before writes; own Undo builds full candidate and lets save refuse overflow without clipping. Preserve rows/snapshot/retry, exact100, edits/removal, quota rollback. No new limits/schema/normalizer/backup/import/merge changes or recovery of previously lost rows; old oversized normalization behavior remains.
+- Row Undo identical before/after RRPR51; storage guard is our v0178 own preflight. Every other app/storage byte and entireCSS/DOCS/catalogue/media/backup/normalizers/Auth/sync/backend retained. App/storage/interface?v0180, shell0180-meal-cap1;CSS0177/backup0179/progress-nutrition0176/core0173/data0172 retained. Six new model tests (three fail before/three positive controls),24 actual native capacity/Undo/JSON cases join existing storage CI job; all7jobs/checks retained. Verify exact main/all7CI/Pages/public before claiming release. See QA-MEAL-CAPACITY.md.
+
+## Previous scope checkpoint — v0.17.9 / saved-meal tag preservation
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; preserve tags; model/browser/protection; main/CI/Pages/public. Baselined170add. No media/source/generation/paid work.
 - Native delete/Undo lost a saved-meal tag after reload. Existing export repair also lost valid tags when a different damaged record forced fallback; NORMAL VALID export already kept tags and remains byte-exact. Preserve tag in two own Undo handlers and same valid tag rule as existing state normalizer in own repair mapper. Keep names/items/positions, retry snapshot, no-tag/custom cases. No schema/validator/import/merge-identity/limits/storage/Auth/sync/backend changes; no recovery of earlier lost tags, no multilevel/persistent Undo.

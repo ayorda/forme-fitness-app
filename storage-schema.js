@@ -4,7 +4,7 @@
 const key='forme-user-v1';
 const names=['favorites','plan','date-plans','completed-workouts','current-meal','saved-meals','sound','theme','music'];
 const allowed=new Set(names);
-const overCapacity=(name,value)=>name==='saved-meals'?Array.isArray(value)&&value.length>200:(name==='date-plans'||name==='completed-workouts')&&value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>2000;
+const overCapacity=(name,value)=>(name==='saved-meals'||name==='current-meal')?Array.isArray(value)&&value.length>(name==='saved-meals'?200:100):(name==='date-plans'||name==='completed-workouts')&&value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length>2000;
 const legacy=name=>'forme-'+name;
 function create(storage){
  function parseCandidate(raw){if(typeof raw!=='string')return undefined;try{const v=JSON.parse(raw);return v===null||v===undefined?undefined:v;}catch{return undefined;}}
