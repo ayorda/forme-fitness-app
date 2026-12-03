@@ -50,7 +50,8 @@ def open_plate(page,base):
 
 
 def open_source(page,base,flow):
-    if flow=='favorites-to-meal':page.goto(base+'#favorites',wait_until='domcontentloaded')
+    if flow=='favorites-to-meal':
+        page.goto(base+'#favorites',wait_until='domcontentloaded');page.locator('[data-action="favorites-to-meal"]').wait_for(state='visible')
     else:
         page.goto(base+'#nutrition',wait_until='domcontentloaded');page.locator('#food-tab-saved'if flow=='append-saved-meal'else'#food-tab-journal').click()
         if flow!='append-saved-meal':page.locator('#journal-date').fill(DAY)
