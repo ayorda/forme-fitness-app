@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.18.0 / current-meal capacity and lossless row Undo
+## Current scope checkpoint — v0.18.1 / complete nutrition day Undo
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: native reproduction/ownership; restore correction; model/browser/protection; main/CI/Pages/public. Baselinee61581b. No media/source/generation/paid work.
+- Native day clear/Undo failed at101 and5000 daily meals because restore rejected batches>100. The own restore guard now accepts a whole valid snapshot up to the EXISTING5000 total-document capacity. Existing final count/2M serialized-size guards, validation, ID handling and persist/quota state remain. Keep other dates, names/items/goals and retry snapshot; no schema/backup/normalizer/import/merge changes, migration/recovered oldlosses or persistent/multilevel Undo.
+- Entire restore function identical before/after RRPR51/current baseline. Only its batch-length bound changes; every other nutrition-module byte and entireapp/CSS/DOCS/catalogue/media/backup/normalizers/storage/Auth/sync/backend retained. Nutrition/interface?v0181, shell0181-day-undo1;app-storage0180/CSS0177/backup0179/progress0176/core0173/data0172 retained. Six new model tests (three fail before/three controls),24 actual101/5000 native day-clear/quota/retry/JSON cases join existing storage CI job; all7jobs/checks retained. Verify exact main/all7CI/Pages/public before claiming release. See QA-NUTRITION-DAY-UNDO.md.
+
+## Previous scope checkpoint — v0.18.0 / current-meal capacity and lossless row Undo
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: reproduce/ownership; guard and Undo; model/browser/protection; main/CI/Pages/public. Baseline5fe7e95. No media/source/generation/paid work.
 - Native add accepted row101 while reload UI/JSON kept100; underlying old101-row value was not automatically erased on reload. Row Undo at100 silently discarded the last existing row. Own storage preflight now enforces existing current-meal100 limit before writes; own Undo builds full candidate and lets save refuse overflow without clipping. Preserve rows/snapshot/retry, exact100, edits/removal, quota rollback. No new limits/schema/normalizer/backup/import/merge changes or recovery of previously lost rows; old oversized normalization behavior remains.

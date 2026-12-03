@@ -47,7 +47,7 @@ function create(storage,foods,core){
  function remove(id){const next=copy();next.entries=next.entries.filter(x=>x.id!==id);return next.entries.length!==state.entries.length&&persist(next);}
  function clearDay(date){if(!validDate(date))return false;const next=copy();next.entries=next.entries.filter(x=>x.date!==date);return next.entries.length!==state.entries.length&&persist(next);}
  function restore(entries){
-  if(!Array.isArray(entries)||!entries.length||entries.length>100)return false;
+  if(!Array.isArray(entries)||!entries.length||entries.length>5000)return false;
   const clean=[];
   for(const x of entries){
    if(!plain(x)||!validId(x.id)||!validDate(x.date)||!validItems(x.items)||typeof x.name!=='string'||x.name.length>70)return false;
