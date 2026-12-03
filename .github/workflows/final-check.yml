@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: "22"
       - name: Automated app and PWA tests
-        run: node --test test.js modal-accessibility.test.js fonts.test.js pwa.test.js food-art.test.js plan.test.js catalog.test.js home.test.js integration.test.js media.test.js service-worker-video.test.js offline.test.js timer.test.js i18n.test.js storage.test.js month.test.js hero.test.js exercise-translations.test.js food-translations.test.js workout-translations.test.js interface-translations.test.js locale-content.test.js language-switch.test.js progress.test.js storage-schema.test.js meal-capacity.test.js meal-batch-capacity.test.js nutrition-journal.test.js nutrition-day-undo.test.js journal-size.test.js backup.test.js food-photos.test.js exercise-photos.test.js state-normalizer.test.js resilience.test.js filters-search.test.js text-review.test.js i18n-coverage.test.js docs-links.test.js markup-integrity.test.js ci-workflow.test.js version-consistency.test.js code-hygiene.test.js workout-audio.test.js set-conditions.test.js skill-trees.test.js recovery.test.js personalization.test.js auth.test.js cloud-sync.test.js privacy.test.js access.test.js firebase-client.test.js services.test.js workspaces.test.js sync-records.test.js auto-sync.test.js bootstrap.test.js local-copies.test.js security-policy.test.js
+        run: node --test test.js modal-accessibility.test.js fonts.test.js pwa.test.js food-art.test.js plan.test.js catalog.test.js home.test.js integration.test.js media.test.js service-worker-video.test.js offline.test.js timer.test.js i18n.test.js storage.test.js month.test.js hero.test.js exercise-translations.test.js food-translations.test.js workout-translations.test.js interface-translations.test.js locale-content.test.js language-switch.test.js progress.test.js storage-schema.test.js meal-capacity.test.js meal-batch-capacity.test.js journal-copy.test.js nutrition-journal.test.js nutrition-day-undo.test.js journal-size.test.js backup.test.js food-photos.test.js exercise-photos.test.js state-normalizer.test.js resilience.test.js filters-search.test.js text-review.test.js i18n-coverage.test.js docs-links.test.js markup-integrity.test.js ci-workflow.test.js version-consistency.test.js code-hygiene.test.js workout-audio.test.js set-conditions.test.js skill-trees.test.js recovery.test.js personalization.test.js auth.test.js cloud-sync.test.js privacy.test.js access.test.js firebase-client.test.js services.test.js workspaces.test.js sync-records.test.js auto-sync.test.js bootstrap.test.js local-copies.test.js security-policy.test.js
       - name: Reviewed exercise image publication gate
         run: |
           python3 -m pip install Pillow==12.0.0
@@ -226,6 +226,8 @@ jobs:
         run: python qa/nutrition-day-undo-browser.py
       - name: Complete meal batches, refusal without clipping and offline JSON import
         run: python qa/meal-batches-browser.py
+      - name: Whole previous-day copy, count/size/quota refusal and offline JSON import
+        run: python qa/journal-copy-browser.py
       - name: Upload synthetic storage capacity evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -237,4 +239,5 @@ jobs:
             qa-results/meal-capacity.json
             qa-results/nutrition-day-undo.json
             qa-results/meal-batches.json
+            qa-results/journal-copy.json
           if-no-files-found: warn

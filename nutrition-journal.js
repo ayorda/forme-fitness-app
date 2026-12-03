@@ -39,6 +39,16 @@ function create(storage,foods,core){
   if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70||state.entries.length>=5000)return false;
   const next=copy();next.entries.push({id:`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`,date,name,items:items.map(x=>({id:x.id,grams:String(x.grams)}))});return persist(next);
  }
+ function copyDay(from,date){
+  if(!validDate(from)||!validDate(date)||from===date)return false;
+  const source=entries(from).reverse();if(!source.length||state.entries.length+source.length>5000)return false;
+  const next=copy(),used=new Set(next.entries.map(x=>x.id)),prefix=`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}-`;let sequence=0;
+  for(const entry of source){
+   let id;do{id=prefix+(sequence++).toString(36);}while(used.has(id));used.add(id);
+   next.entries.push({id,date,name:entry.name,items:entry.items.map(x=>({id:x.id,grams:String(x.grams)}))});
+  }
+  return persist(next);
+ }
  function update(id,date,items,name=''){
   if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70)return false;
   const next=copy(),entry=next.entries.find(x=>x.id===id);if(!entry)return false;
@@ -63,7 +73,7 @@ function create(storage,foods,core){
  function entries(date){const matches=state.entries.filter(x=>(date===undefined||(validDate(date)&&x.date===date))&&validItems(x.items));return matches.sort((a,b)=>b.date.localeCompare(a.date));}
  function day(date){const matches=entries(date),sum=matches.reduce((acc,x)=>{const value=total(x.items);for(const field of ['kcal','protein','carbs','fat','fiber'])acc[field]+=value[field];return acc;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0});return {...sum,count:matches.length,date:validDate(date)?date:null,validDate:validDate(date),goal:{...state.goal}};}
  function week(endDate){const last=validDate(endDate)?endDate:dateKey(new Date());const days=[];for(let offset=6;offset>=0;offset--){const date=new Date(last+'T12:00:00');date.setDate(date.getDate()-offset);const key=dateKey(date),d=day(key);days.push({date:key,kcal:d.kcal,protein:d.protein});}return days;}
- return Object.freeze({get:copy,entries,day,week,add,update,remove,clearDay,restore,setGoal,total,key});
+ return Object.freeze({get:copy,entries,day,week,add,copyDay,update,remove,clearDay,restore,setGoal,total,key});
 }
 root.FORME_NUTRITION_JOURNAL=Object.freeze({create,key,dateKey});
 })(typeof window!=='undefined'?window:globalThis);
