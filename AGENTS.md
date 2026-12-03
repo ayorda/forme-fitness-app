@@ -20,7 +20,13 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
-## Current scope checkpoint — v0.18.1 / complete nutrition day Undo
+## Current scope checkpoint — v0.18.2 / complete bulk meal operations
+
+- Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: native reproduction/ownership; complete-candidate guards; model/browser/protection; main/CI/Pages/public. Baselineb20d4c0. No media/source/generation/paid work.
+- Five native bulk handlers clipped to100 with success and valid but incomplete JSON: saved/journal append, favorites-to-meal, day load/save. Remove clipping; feed complete candidate to existing storage guard. Extend own capacity preflight to existing100 items per saved meal, before serialization/envelope/mirror writes; outer200/current100/maps2000 stay. Refuse all on overflow, retain old quantities/records; exact100/normal merges/edit/retry/quota rollback remain. No schema/normalizer/backup/import/merge changes, migration/recovered oldlosses or cross-tab transaction guarantee.
+- Allfive handler lines identical before/after RRPR51/current baseline; storage guard ownv0180. Every other app/storage byte and entireCSS/DOCS/catalogue/media/backup/normalizers/journals/Auth/sync/backend retained. App/storage/interface?v0182, shell0182-meal-batch1;nutrition0181/CSS0177/backup0179/progress0176/core0173/data0172 retained. Twelve new model tests (six fail before/six controls),60 native five-flow refusal/exact100/retry/JSON cases join existing storage CI job; all7jobs/checks retained. Verify exact main/all7CI/Pages/public before claiming release. See QA-MEAL-BATCHES.md.
+
+## Previous scope checkpoint — v0.18.1 / complete nutrition day Undo
 
 - Videos remain PAUSED34/48; whole13/20foundations+7/sharedacceptance and3.3technical3/6 unchanged. Bounded3.3.5: native reproduction/ownership; restore correction; model/browser/protection; main/CI/Pages/public. Baselinee61581b. No media/source/generation/paid work.
 - Native day clear/Undo failed at101 and5000 daily meals because restore rejected batches>100. The own restore guard now accepts a whole valid snapshot up to the EXISTING5000 total-document capacity. Existing final count/2M serialized-size guards, validation, ID handling and persist/quota state remain. Keep other dates, names/items/goals and retry snapshot; no schema/backup/normalizer/import/merge changes, migration/recovered oldlosses or persistent/multilevel Undo.
