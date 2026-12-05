@@ -63,6 +63,29 @@ function create(storage,foods,core){
   const next=copy(),entry=next.entries.find(x=>x.id===id);if(!entry)return false;
   Object.assign(entry,{date,name,items:items.map(x=>({id:x.id,grams:String(x.grams)}))});return persist(next);
  }
+ // Commit the journal only after the existing plate store clears successfully.
+ // Roll back the exact raw journal on clear failure; storage can still refuse rollback.
+ function savePlate(date,items,name='',entryId='',clearPlate){
+  if(!validDate(date)||!validItems(items)||typeof name!=='string'||name.length>70||typeof clearPlate!=='function')return false;
+  const next=copy(),clean=items.map(x=>({id:x.id,grams:String(x.grams)}));
+  if(entryId){const entry=next.entries.find(x=>x.id===entryId);if(!entry)return false;Object.assign(entry,{date,name,items:clean});}
+  else{
+   if(next.entries.length>=5000)return false;
+   const used=new Set(next.entries.map(x=>x.id)),prefix=`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;let id=prefix,sequence=0;
+   while(used.has(id))id=prefix+'-'+(sequence++).toString(36);
+   next.entries.push({id,date,name,items:clean});
+  }
+  let previous,written=false;
+  try{
+   const text=JSON.stringify(next);if(text.length>2_000_000&&text.length>JSON.stringify(state).length)return false;
+   previous=storage.getItem(key);storage.setItem(key,text);written=true;
+   if(clearPlate()!==true)throw Error('plate');
+   state=next;return true;
+  }catch{
+   if(written)try{if(previous===null)storage.removeItem(key);else storage.setItem(key,previous);}catch{}
+   return false;
+  }
+ }
  function remove(id){const next=copy();next.entries=next.entries.filter(x=>x.id!==id);return next.entries.length!==state.entries.length&&persist(next);}
  function clearDay(date){if(!validDate(date))return false;const next=copy();next.entries=next.entries.filter(x=>x.date!==date);return next.entries.length!==state.entries.length&&persist(next);}
  function restore(entries){
@@ -82,7 +105,7 @@ function create(storage,foods,core){
  function entries(date){const matches=state.entries.filter(x=>(date===undefined||(validDate(date)&&x.date===date))&&validItems(x.items));return matches.sort((a,b)=>b.date.localeCompare(a.date));}
  function day(date){const matches=entries(date),sum=matches.reduce((acc,x)=>{const value=total(x.items);for(const field of ['kcal','protein','carbs','fat','fiber'])acc[field]+=value[field];return acc;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0});return {...sum,count:matches.length,date:validDate(date)?date:null,validDate:validDate(date),goal:{...state.goal}};}
  function week(endDate){const last=validDate(endDate)?endDate:dateKey(new Date());const days=[];for(let offset=6;offset>=0;offset--){const date=new Date(last+'T12:00:00');date.setDate(date.getDate()-offset);const key=dateKey(date),d=day(key);days.push({date:key,kcal:d.kcal,protein:d.protein});}return days;}
- return Object.freeze({get:copy,entries,day,week,add,copyDay,scaleDay,update,remove,clearDay,restore,setGoal,total,key});
+ return Object.freeze({get:copy,entries,day,week,add,copyDay,scaleDay,update,savePlate,remove,clearDay,restore,setGoal,total,key});
 }
 root.FORME_NUTRITION_JOURNAL=Object.freeze({create,key,dateKey});
 })(typeof window!=='undefined'?window:globalThis);
