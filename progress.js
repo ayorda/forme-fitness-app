@@ -73,19 +73,27 @@ function create(storage){
   if(!validId(exerciseId)||!['reps','seconds'].includes(kind)||!Number.isInteger(value)||value<1||value>3600||!validDate(date)||!extra||state.sets.length>=5000)return false;
   const next=copy();next.sets.push({id:unique(),exerciseId,kind,value,date,...extra});return persist(next);
  }
- function removeRecord(id){if(!validId(id))return false;const next=copy();next.sessions=next.sessions.filter(x=>x.id!==id);next.sets=next.sets.filter(x=>x.id!==id);if(next.sessions.length===state.sessions.length&&next.sets.length===state.sets.length)return false;return persist(next);}
+ function removeRecord(id,type){
+  if(!validId(id)||(type!==undefined&&!['workout','set'].includes(type)))return false;
+  const session=state.sessions.some(x=>x.id===id),set=state.sets.some(x=>x.id===id);
+  if(type===undefined){if(session===set)return false;type=session?'workout':'set';}
+  const next=copy(),list=type==='workout'?'sessions':'sets',previous=next[list].length;
+  next[list]=next[list].filter(x=>x.id!==id);return next[list].length!==previous&&persist(next);
+ }
  function restore(entries){
   if(!Array.isArray(entries)||!entries.length||entries.length>100)return false;
-  const next=copy(),seenIds=new Set([...next.sessions,...next.sets].map(x=>x.id));
+  const next=copy(),sessionIds=new Set(next.sessions.map(x=>x.id)),setIds=new Set(next.sets.map(x=>x.id));
   for(const entry of entries){
-   if(!plain(entry)||!validId(entry.id)||seenIds.has(entry.id))continue;
+   if(!plain(entry)||!validId(entry.id))continue;
    if(entry.kind==='session'||(!entry.kind&&entry.workoutId)){
+    if(sessionIds.has(entry.id))continue;
     if(!validId(entry.workoutId)||!validDate(entry.date)||!Number.isFinite(entry.minutes)||entry.minutes<0||entry.minutes>600)return false;
-    next.sessions.push({id:entry.id,workoutId:entry.workoutId,date:entry.date,minutes:Math.round(entry.minutes)});seenIds.add(entry.id);
+    next.sessions.push({id:entry.id,workoutId:entry.workoutId,date:entry.date,minutes:Math.round(entry.minutes)});sessionIds.add(entry.id);
    }else{
+    if(setIds.has(entry.id))continue;
     if(!validId(entry.exerciseId)||!['reps','seconds'].includes(entry.kind)||!Number.isInteger(entry.value)||entry.value<1||entry.value>3600||!validDate(entry.date))return false;
     const extra=setDetails(entry,true);if(!extra)return false;
-    next.sets.push({id:entry.id,exerciseId:entry.exerciseId,kind:entry.kind,value:entry.value,date:entry.date,...extra});seenIds.add(entry.id);
+    next.sets.push({id:entry.id,exerciseId:entry.exerciseId,kind:entry.kind,value:entry.value,date:entry.date,...extra});setIds.add(entry.id);
    }
   }
   if(next.sessions.length>5000||next.sets.length>5000)return false;
