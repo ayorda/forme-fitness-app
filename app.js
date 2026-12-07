@@ -896,7 +896,7 @@ function readArchiveFile(file,merge){
   if(!current())return;
   if(before.some(([key,raw])=>localStorage.getItem(key)!==raw)){toast(textFor('backup.changed','Данните се промениха, докато файлът се четеше. Избери архива отново.'));return;}
   const ok=merge?backup?.mergeData?.(localStorage,value):backup?.importData(localStorage,value);
-  if(ok){toast(textFor(merge?'backup.merged':'backup.restored',merge?'Архивът е обединен с текущите данни.':'Данните са възстановени.')+archiveSummaryDetail(value));setTimeout(()=>location.reload(),500);}
+  if(ok){refreshAutomaticModels();toast(textFor(merge?'backup.merged':'backup.restored',merge?'Архивът е обединен с текущите данни.':'Данните са възстановени.')+archiveSummaryDetail(value));setTimeout(()=>location.reload(),500);}
   else toast(textFor('backup.invalid','Архивът е невалиден или записът не успя.'));
  }).catch(()=>{if(current())toast(textFor('backup.invalid','Архивът е невалиден или записът не успя.'));});
 }
