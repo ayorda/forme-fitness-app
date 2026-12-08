@@ -142,6 +142,8 @@ jobs:
         run: npx -y firebase-tools@15.36.0 emulators:exec --only auth,firestore --project demo-forme-sync "python qa/csp-browser.py"
       - name: Original yoga recordings, output, controls and offline playback
         run: python qa/yoga-audio-browser.py
+      - name: Four Yoga Music styles, automatic/manual selection and complete player lifecycle
+        run: python qa/yoga-music-browser.py
       - name: Real local fonts, offline decoding and failed-font fallback
         run: python qa/fonts-browser.py
       - name: Modal focus, background isolation and offline restoration
@@ -168,6 +170,7 @@ jobs:
           path: |
             qa-results/csp.json
             qa-results/yoga-audio.json
+            qa-results/yoga-music.json
             qa-results/fonts.json
             qa-results/modal.json
             qa-results/csv-export.json
