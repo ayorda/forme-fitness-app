@@ -9,4 +9,5 @@ CREATE INDEX events_at ON events(at);
 CREATE TABLE rate(bucket TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE deleted(id TEXT PRIMARY KEY,session TEXT NOT NULL UNIQUE,expires INTEGER NOT NULL);
 CREATE TABLE bookings(uri TEXT PRIMARY KEY,lead_id TEXT NOT NULL,event_uri TEXT NOT NULL,created INTEGER NOT NULL,canceled INTEGER NOT NULL DEFAULT 0,updated INTEGER NOT NULL,FOREIGN KEY(lead_id) REFERENCES leads(id) ON DELETE CASCADE);
+CREATE INDEX bookings_lead_state ON bookings(lead_id,canceled);
 CREATE TABLE webhook_events(digest TEXT PRIMARY KEY,expires INTEGER NOT NULL);
