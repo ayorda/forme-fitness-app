@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: "22"
       - name: Automated app and PWA tests
-        run: node --test test.js modal-accessibility.test.js fonts.test.js pwa.test.js food-art.test.js plan.test.js catalog.test.js home.test.js integration.test.js media.test.js service-worker-video.test.js offline.test.js timer.test.js i18n.test.js storage.test.js month.test.js hero.test.js exercise-translations.test.js food-translations.test.js workout-translations.test.js interface-translations.test.js locale-content.test.js language-switch.test.js progress.test.js storage-schema.test.js meal-capacity.test.js meal-batch-capacity.test.js journal-copy.test.js day-batches.test.js plate-submit.test.js progress-identity.test.js archive-read.test.js archive-refresh.test.js nutrition-journal.test.js nutrition-day-undo.test.js journal-size.test.js backup.test.js food-photos.test.js exercise-photos.test.js state-normalizer.test.js resilience.test.js filters-search.test.js text-review.test.js i18n-coverage.test.js docs-links.test.js markup-integrity.test.js ci-workflow.test.js version-consistency.test.js code-hygiene.test.js workout-audio.test.js set-conditions.test.js skill-trees.test.js recovery.test.js personalization.test.js auth.test.js cloud-sync.test.js privacy.test.js access.test.js firebase-client.test.js services.test.js workspaces.test.js sync-records.test.js auto-sync.test.js bootstrap.test.js local-copies.test.js security-policy.test.js quiz-engine.test.js quiz-platform.test.js quiz-server.test.js
+        run: node --test test.js modal-accessibility.test.js fonts.test.js pwa.test.js food-art.test.js plan.test.js catalog.test.js home.test.js integration.test.js media.test.js service-worker-video.test.js offline.test.js timer.test.js i18n.test.js storage.test.js month.test.js hero.test.js exercise-translations.test.js food-translations.test.js workout-translations.test.js interface-translations.test.js locale-content.test.js language-switch.test.js progress.test.js storage-schema.test.js meal-capacity.test.js meal-batch-capacity.test.js journal-copy.test.js day-batches.test.js plate-submit.test.js progress-identity.test.js archive-read.test.js archive-refresh.test.js nutrition-journal.test.js nutrition-day-undo.test.js journal-size.test.js backup.test.js food-photos.test.js exercise-photos.test.js state-normalizer.test.js resilience.test.js filters-search.test.js text-review.test.js i18n-coverage.test.js docs-links.test.js markup-integrity.test.js ci-workflow.test.js version-consistency.test.js code-hygiene.test.js workout-audio.test.js set-conditions.test.js skill-trees.test.js recovery.test.js personalization.test.js auth.test.js cloud-sync.test.js privacy.test.js access.test.js firebase-client.test.js services.test.js workspaces.test.js sync-records.test.js auto-sync.test.js bootstrap.test.js local-copies.test.js security-policy.test.js quiz-engine.test.js quiz-platform.test.js quiz-server.test.js quiz-contact.test.js quiz-notifications.test.js
       - name: Reviewed exercise image publication gate
         run: |
           python3 -m pip install Pillow==12.0.0
@@ -80,6 +80,8 @@ jobs:
           node --check auth.js
           node --check auth-config.js
           node --check vendor/firebase-auth-13.3.0.js
+          node --input-type=commonjs --check < qa/quiz-server-fixture.cjs
+          node --input-type=module --check < quiz-server/notifications.mjs
           node --input-type=module --check < quiz-server/worker.mjs
           node --input-type=module --check < quiz-server/security.mjs
           node --input-type=module --check < quiz-server/owner-role.mjs
@@ -153,7 +155,9 @@ jobs:
       - name: Original yoga recordings, output, controls and offline playback
         run: python qa/yoga-audio-browser.py
       - name: Isolated coach contact/dashboard UI, retained retries and official Auth reuse
-        run: python qa/quiz-integration-browser.py
+        run: |
+          python qa/quiz-integration-browser.py
+          python qa/quiz-contact-browser.py
       - name: Native seven-question quiz, 72 locale/theme/viewport/motion cases and offline
         run: python qa/quiz-browser.py
       - name: Four Yoga Music styles, automatic/manual selection and complete player lifecycle

@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+require('./quiz-data.js');require('./quiz-engine.js');require('./quiz-platform.js');
+const D=global.FORME_QUIZ_DATA,P=global.FORME_QUIZ_PLATFORM;
+const contact=(patch={})=>({firstName:'',email:'',instagram:'',method:'instagram',adult:true,consent:true,...patch});
+test('approved seven questions remain exactly identical in five branches and three languages',()=>{
+ const all=D.languages.flatMap(l=>D.GOALS.flatMap(g=>Array.from({length:7},(_,i)=>D.question(i+1,g,l))));
+ assert.equal(all.length,105);assert.equal(D.FIELDS.length,7);assert.equal(D.question(8,'front_lever','en'),null);
+ assert.equal(crypto.createHash('sha256').update(JSON.stringify(all)).digest('hex'),'ba155e65d130873112a7bfb27e6a577a47e18bfce58acabf3fb8f0f0ac2d6cb9');
+});
+test('optional Instagram-only, email-only and both-channel contacts need no name',()=>{
+ for(const c of [contact({instagram:'@Example_One'}),contact({email:'one@example.test',method:'email'}),contact({instagram:'example.one',email:'one@example.test',method:'instagram'}),contact({instagram:'example.one',email:'one@example.test',method:'email'})])assert.equal(P.contactValid(c),true);
+ assert.deepEqual(P.normalizeContact(contact({instagram:' @Example_One '})),contact({instagram:'example_one'}));
+});
+test('empty channels, mismatched preference, missing permission and missing adult confirmation are rejected',()=>{
+ for(const c of [contact(),contact({instagram:'example',method:'email'}),contact({email:'one@example.test'}),contact({instagram:'example',consent:false}),contact({instagram:'example',adult:false}),{...contact({instagram:'example'}),admin:true}])assert.equal(P.contactValid(c),false);
+});
+test('contact normalization rejects injection, controls, oversize and malformed supplied channels',()=>{
+ for(const instagram of ['https://instagram.com/example','example/evil','<script>','x\ny','x\u007fy','a'.repeat(31),'..name','name..test','name.','@'])assert.equal(P.contactValid(contact({instagram})),false,instagram);
+ for(const email of ['broken','x@example.test\nBcc: other@example.test','<x>@example.test','x'.repeat(255)])assert.equal(P.contactValid(contact({email,instagram:'valid',method:'instagram'})),false);
+ assert.equal(P.contactValid(contact({firstName:'<b>name</b>',instagram:'valid'})),false);
+ assert.equal(P.contactValid(contact({firstName:'a'.repeat(61),instagram:'valid'})),false);
+});
+test('Instagram links have a fixed HTTPS host and only a validated username path',()=>{
+ assert.equal(P.instagramProfile('@Example_One'),'https://www.instagram.com/example_one/');
+ for(const v of ['https://evil.test','example?token=private','example/#x','javascript:alert(1)','x\r\n'])assert.equal(P.instagramProfile(v),'');
+});
+test('anonymous measurement contract rejects contacts and raw answers and cannot claim owner events',()=>{
+ const e={schema:1,type:'quiz_completed_anonymous',question:7,session:'a'.repeat(32),locale:'en',source:'direct',quizVersion:D.VERSION};assert.equal(P.eventValid(e),true);
+ for(const k of ['answers','email','instagram','admin'])assert.equal(P.eventValid({...e,[k]:'private'}),false);
+ assert.equal(P.eventValid({...e,type:'lead_submitted'}),false);
+});
+test('public bundles contain no owner notification recipient, SMTP credentials or provider API key',()=>{
+ const html=fs.readFileSync('index.html','utf8'),files=[...html.matchAll(/(?:src|href)="([^"?]+\.js)(?:\?[^\"]*)?"/g)].map(m=>m[1]);
+ for(const name of ['index.html','service-worker.js',...files])assert.equal(/SMTP_PASSWORD|RESEND_API_KEY|BREVO_API_KEY|CLOUDFLARE_API_TOKEN/.test(fs.readFileSync(name,'utf8')),false,name);
+ for(const name of ['quiz-config.js','quiz-data.js','quiz-platform.js','quiz-ui.js','coach-dashboard.js'])assert.equal(/yordanovangel@web\.de/.test(fs.readFileSync(name,'utf8')),false,name);
+ const config=fs.readFileSync('quiz-config.js','utf8');assert.match(config,/contactEnabled:false,analyticsEnabled:false/);assert.match(config,/retentionApproved:false/);
+});

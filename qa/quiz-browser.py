@@ -52,7 +52,7 @@ with sync_playwright() as pw:
        if n==4:
         page.locator('[data-qz-action=home]').click();page.locator('[data-qz-action=keep]').click();assert page.locator('[data-qz-option="1"]').is_checked()
        page.locator('[data-qz-action=next]').click()
-      page.locator('.qz-result').wait_for();assert page.locator('#qz-contact-form').count()==0
+      page.locator('.qz-contact-screen').wait_for();assert not page.locator('#qz-contact-form [name=consent]').is_checked();assert page.locator('.qz-options').count()==0;page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();assert page.locator('#qz-contact-form').count()==0
       assert page.locator('.qz-result [data-action=exercise-detail]').count()>=1
       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,width,'result overflow')
       if width==390 and motion=='no-preference':
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
       page.evaluate("async()=>{const r=await navigator.serviceWorker.ready;await new Promise(resolve=>{if(navigator.serviceWorker.controller)resolve();else navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});});}")
       ctx.set_offline(True);page.reload(wait_until='domcontentloaded');page.locator('[data-qz-action=open]').click();page.locator('[data-qz-action=start]').click()
       for n in range(7):page.locator('[data-qz-option="0"]').check();page.locator('[data-qz-action=next]').click()
-      page.locator('.qz-result').wait_for();R['csp']+=page.evaluate('window.qzCsp||[]');R['cases'].append(dict(language=language,theme=theme,width=width,motion=motion,goal=goal,offline=True));ctx.close()
+      page.locator('.qz-contact-screen').wait_for();page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();R['csp']+=page.evaluate('window.qzCsp||[]');R['cases'].append(dict(language=language,theme=theme,width=width,motion=motion,goal=goal,offline=True));ctx.close()
   assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['productionRequests'],R['productionRequests']
  finally:
   browser.close();OUT.write_text(json.dumps(R,ensure_ascii=False,indent=2));

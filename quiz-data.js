@@ -531,24 +531,24 @@ const ROWS={
   "Ich möchte von einem Coach kontaktiert werden"
  ],
  "contact.notice": [
-  "Изпращаш име, имейл, Instagram (ако го въведеш), избран контакт, седемте отговора и този резултат само за отговор по заявката. Без автоматичен абонамент, програма или маркетинг.",
-  "You send your name, email, optional Instagram, preferred contact, seven answers and this result only for responding to your request. No automatic subscription, program or marketing.",
-  "Du sendest Name, E-Mail, optional Instagram, Kontaktwunsch, sieben Antworten und dieses Ergebnis nur zur Bearbeitung deiner Anfrage. Kein automatisches Abonnement, Programm oder Marketing."
+  "По твое желание FORME ще обработи контактите и седемте ти отговора в защитения регистър за заявката и евентуален отговор. При активирано известяване собственикът получава тези данни по имейл. Това не е абонамент за бюлетин или реклама. Уведомление quiz-contact-2.",
+  "With your permission, FORME will process your contact details and seven answers in its private register to handle and possibly respond to your request. When notifications are enabled, the owner receives these details by email. This is not a newsletter or advertising subscription. Notice quiz-contact-2.",
+  "Mit deiner Einwilligung verarbeitet FORME deine Kontaktdaten und sieben Antworten im geschützten Register zur Bearbeitung und möglichen Beantwortung deiner Anfrage. Bei aktivierten Benachrichtigungen erhält der Inhaber diese Angaben per E-Mail. Kein Newsletter- oder Werbeabonnement. Hinweis quiz-contact-2."
  ],
  "contact.name": [
-  "Име",
-  "First name",
-  "Vorname"
+  "Име — незадължително",
+  "First Name — optional",
+  "Vorname — optional"
  ],
  "contact.email": [
-  "Имейл",
-  "Email",
-  "E-Mail"
+  "Имейл — незадължително",
+  "Email Address — optional",
+  "E-Mail-Adresse — optional"
  ],
  "contact.instagram": [
-  "Instagram (по избор)",
-  "Instagram (optional)",
-  "Instagram (optional)"
+  "Instagram потребителско име — незадължително",
+  "Instagram Username — optional",
+  "Instagram-Benutzername — optional"
  ],
  "contact.method": [
   "Предпочитан контакт",
@@ -561,14 +561,14 @@ const ROWS={
   "Ich bestätige, dass ich mindestens 18 Jahre alt bin."
  ],
  "contact.consent": [
-  "Искам да изпратя тези данни и да бъда потърсен/а по тази заявка.",
-  "I want to send this information and be contacted about this request.",
-  "Ich möchte diese Angaben senden und zu dieser Anfrage kontaktiert werden."
+  "Искам да се свържете с мен относно персонални насоки за калистеника.",
+  "I would like to be contacted about personal calisthenics guidance.",
+  "Ich möchte bezüglich persönlicher Calisthenics-Beratung kontaktiert werden."
  ],
  "contact.send": [
-  "Изпрати заявката",
-  "Send request",
-  "Anfrage senden"
+  "Изпрати контактите",
+  "Submit Contact Details",
+  "Kontaktdaten senden"
  ],
  "contact.sending": [
   "Изпращане…",
@@ -576,14 +576,14 @@ const ROWS={
   "Wird gesendet…"
  ],
  "contact.sent": [
-  "Заявката е приета от сървъра. Запази разписката по-долу за достъп, корекция или изтриване.",
-  "The server accepted your request. Save the receipt below for access, correction or deletion.",
-  "Der Server hat die Anfrage angenommen. Speichere den Beleg unten für Auskunft, Berichtigung oder Löschung."
+  "Заявката е записана в защитения регистър. Имейл известието до собственика е отделен канал и не е потвърждение за доставка.",
+  "Your request is saved in the private register. The owner email notification is a separate channel and is not a delivery confirmation.",
+  "Deine Anfrage ist im geschützten Register gespeichert. Die E-Mail-Benachrichtigung an den Inhaber ist ein separater Kanal und keine Zustellbestätigung."
  ],
  "contact.error": [
-  "Не е изпратено. Провери полетата и връзката; въведеното е запазено в отворения формуляр. Опитай отново.",
-  "Not sent. Check the fields and connection; your entries remain in the open form. Try again.",
-  "Nicht gesendet. Prüfe Felder und Verbindung; deine Eingaben bleiben im offenen Formular. Versuche es erneut."
+  "Заявката не е приета. Провери валиден Instagram или имейл, съгласието и 18+. Данните остават тук за повторен опит; можеш да пропуснеш и да видиш безплатния резултат.",
+  "Request not accepted. Check a valid Instagram or email, contact permission and 18+. Your draft stays here for retry; you can skip to your free result.",
+  "Anfrage nicht angenommen. Prüfe Instagram oder E-Mail, Kontakteinwilligung und 18+. Dein Entwurf bleibt für einen erneuten Versuch erhalten; du kannst zum kostenlosen Ergebnis springen."
  ],
  "contact.pending": [
   "Контактът с треньор предстои да бъде активиран. Резултатът и безплатните ресурси са достъпни сега.",
@@ -611,9 +611,9 @@ const ROWS={
   "Quiz-Daten auf diesem Gerät löschen"
  ],
  "privacy.analytics": [
-  "Разрешавам измерване само на стъпките на Quiz (без отговори или контактни данни).",
-  "Allow measurement of quiz steps only (no answers or contact details).",
-  "Messung nur der Quiz-Schritte erlauben (ohne Antworten oder Kontaktdaten)."
+  "Разрешавам измерване на Quiz и, при активирани известия, уведомление до собственика за анонимно завършване — без контакти или сурови отговори. Мога да изключа това разрешение по всяко време.",
+  "Allow Quiz measurement and, when notifications are enabled, an owner notification for anonymous completion — without contact details or raw answers. I can turn this permission off at any time.",
+  "Quiz-Messung und bei aktivierten Benachrichtigungen eine Mitteilung an den Inhaber über anonyme Abschlüsse erlauben — ohne Kontaktdaten oder Rohantworten. Ich kann diese Einwilligung jederzeit ausschalten."
  ],
  "privacy.rights": [
   "Управление на изпратена заявка",
@@ -1149,6 +1149,161 @@ const ROWS={
   "Комбинирай основната сила с подходяща мобилност и контролирани движения.",
   "Combine foundation strength with suitable mobility and controlled movement.",
   "Verbinde grundlegende Kraft mit passender Beweglichkeit und kontrollierten Bewegungen."
+ ],
+ "contact.guidance": [
+  "Искаш ли персонални насоки за калистеника?",
+  "Want Personal Calisthenics Guidance?",
+  "Möchtest du persönliche Calisthenics-Beratung?"
+ ],
+ "contact.intro": [
+  "Оценката ти е готова! Ако искаш лична обратна връзка, можеш по желание да оставиш Instagram потребителско име или имейл.",
+  "Your assessment is complete! If you’d like personal feedback, you can optionally leave your Instagram username or email address.",
+  "Deine Einschätzung ist fertig! Wenn du persönliches Feedback möchtest, kannst du freiwillig deinen Instagram-Benutzernamen oder deine E-Mail-Adresse hinterlassen."
+ ],
+ "contact.emailChannel": [
+  "Имейл",
+  "Email",
+  "E-Mail"
+ ],
+ "contact.channelHint": [
+  "За заявка е нужен поне един валиден канал. При един попълнен канал той се избира автоматично; при два избери предпочитания.",
+  "A request needs at least one valid channel. A single provided channel is selected automatically; with both, choose your preference.",
+  "Eine Anfrage benötigt mindestens einen gültigen Kontaktweg. Ein einzelner Kontaktweg wird automatisch gewählt; bei beiden wähle deinen bevorzugten Weg."
+ ],
+ "contact.skip": [
+  "Пропусни — покажи резултата ми",
+  "Skip — Show My Results",
+  "Überspringen — Ergebnis anzeigen"
+ ],
+ "privacy.contactDetails": [
+  "Контактът е доброволен: Instagram или имейл, име по желание, изрично съгласие и 18+. Заявката и отговорите се пазят само при активиран защитен backend според показания срок. Когато известяването е включено, копие отива в служебната поща на собственика; корекцията или изтриването включва и операторска обработка на пощата и архивите. Износ, корекция и изтриване: с разписката по-долу или чрез посочения контакт за поверителност. Анонимно завършване се отчита само при включено измерване и отделно разрешение, без контакти и сурови отговори.",
+  "Contact is optional: Instagram or email, optional name, explicit permission and 18+. Requests and answers are stored only with an enabled private backend for the displayed retention period. When notifications are enabled, a copy goes to the owner’s work mailbox; correction or deletion also requires operator handling of mailbox copies and backups. Export, correction and deletion: use your receipt below or the stated privacy contact. Anonymous completion is measured only with enabled measurement and separate permission, without contact details or raw answers.",
+  "Kontakt ist freiwillig: Instagram oder E-Mail, optionaler Name, ausdrückliche Einwilligung und 18+. Anfragen und Antworten werden nur bei aktiviertem geschütztem Backend für die angezeigte Frist gespeichert. Bei Benachrichtigungen geht eine Kopie an das geschäftliche Postfach des Inhabers; Berichtigung oder Löschung umfasst auch die Bearbeitung von Postfachkopien und Backups durch den Betreiber. Export, Berichtigung und Löschung: mit dem Beleg unten oder über den angegebenen Datenschutzkontakt. Anonyme Abschlüsse werden nur bei aktivierter Messung und separater Einwilligung ohne Kontakte oder Rohantworten erfasst."
+ ],
+ "label.notProvided": [
+  "Не е предоставено",
+  "Not provided",
+  "Nicht angegeben"
+ ],
+ "label.yes": [
+  "Да",
+  "Yes",
+  "Ja"
+ ],
+ "label.no": [
+  "Не",
+  "No",
+  "Nein"
+ ],
+ "dashboard.instagramProvided": [
+  "Instagram предоставен",
+  "Instagram Provided",
+  "Instagram vorhanden"
+ ],
+ "dashboard.emailProvided": [
+  "Имейл предоставен",
+  "Email Provided",
+  "E-Mail vorhanden"
+ ],
+ "dashboard.permission": [
+  "Разрешение за контакт",
+  "Contact Permission",
+  "Kontakteinwilligung"
+ ],
+ "dashboard.notification": [
+  "Имейл известие",
+  "Notification Status",
+  "Benachrichtigungsstatus"
+ ],
+ "dashboard.attemptTime": [
+  "Последен опит",
+  "Notification Attempt Time",
+  "Letzter Sendeversuch"
+ ],
+ "dashboard.notificationNotice": [
+  "Имейлът е допълнителен канал. „Прието от доставчика“ не означава доставено; регистърът остава основният източник.",
+  "Email is an additional channel. “Accepted by provider” does not mean delivered; this register remains the primary record.",
+  "E-Mail ist ein zusätzlicher Kanal. „Vom Anbieter angenommen“ bedeutet nicht zugestellt; dieses Register bleibt die maßgebliche Quelle."
+ ],
+ "notification.pending": [
+  "Чака изпращане",
+  "Pending",
+  "Ausstehend"
+ ],
+ "notification.sent": [
+  "Прието от доставчика",
+  "Accepted by provider",
+  "Vom Anbieter angenommen"
+ ],
+ "notification.retryable_failure": [
+  "Временен отказ — ограничен повторен опит",
+  "Temporary failure — bounded retry",
+  "Vorübergehender Fehler — begrenzte Wiederholung"
+ ],
+ "notification.permanent_failure": [
+  "Опитите са спрени — нужно е операторско действие",
+  "Attempts stopped — operator action required",
+  "Versuche gestoppt — Betreiberaktion erforderlich"
+ ],
+ "notification.disabled": [
+  "Изпращането е изключено",
+  "Sending is disabled",
+  "Versand ist deaktiviert"
+ ],
+ "notification.deliveryUnknown": [
+  "Доставката не е потвърдена",
+  "Delivery not confirmed",
+  "Zustellung nicht bestätigt"
+ ],
+ "delivery.delivered": [
+  "Доставено до пощенския сървър",
+  "Delivered to recipient mail server",
+  "An Empfänger-Mailserver zugestellt"
+ ],
+ "delivery.deferred": [
+  "Доставката се отлага от доставчика",
+  "Delivery deferred by provider",
+  "Zustellung vom Anbieter verzögert"
+ ],
+ "delivery.bounced": [
+  "Върнато от пощенския сървър",
+  "Bounced by recipient mail server",
+  "Vom Empfänger-Mailserver zurückgewiesen"
+ ],
+ "delivery.failed": [
+  "Доставката е неуспешна",
+  "Delivery failed",
+  "Zustellung fehlgeschlagen"
+ ],
+ "delivery.rejected": [
+  "Отхвърлено от доставчика",
+  "Rejected by provider",
+  "Vom Anbieter abgelehnt"
+ ],
+ "delivery.complained": [
+  "Получено оплакване за спам",
+  "Recipient spam complaint",
+  "Spam-Beschwerde des Empfängers"
+ ],
+ "dashboard.emailHealth": [
+  "Състояние на имейл известията",
+  "Email notification health",
+  "Status der E-Mail-Benachrichtigungen"
+ ],
+ "dashboard.emailHealthScope": [
+  "Контактни и анонимни известия за избрания период, всички източници и цели. Анонимните събития не са заявки за контакт.",
+  "Lead and anonymous notifications for the selected period, across all sources and goals. Anonymous events are not leads.",
+  "Kontakt- und anonyme Benachrichtigungen im gewählten Zeitraum, für alle Quellen und Ziele. Anonyme Ereignisse sind keine Kontaktanfragen."
+ ],
+ "notificationKind.lead": [
+  "Контактна заявка",
+  "Contact request",
+  "Kontaktanfrage"
+ ],
+ "notificationKind.quiz_completed_anonymous": [
+  "Анонимно завършване",
+  "Anonymous completion",
+  "Anonymer Abschluss"
  ]
 };
 const index={bg:0,en:1,de:2};

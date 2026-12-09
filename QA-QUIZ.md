@@ -1,5 +1,22 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+## Addendum 1.1 / v0.19.1 — текущ ограничен обхват
+
+Пет технически етапа: основа/авторство/provider → optional контакт след Q7 → private outbox → Dashboard/privacy/BG-EN-DE → тестове/main/CI/Pages/public. Това е отделна добавка към Quiz, **не промяна на старите 13/20 основи + 7 незавършени задачи/общо приемане**. Видеата остават PAUSED34/48. Live contact/email/Dashboard приемането чака реални Free backend, verified sender/domain/recipient, owner grant, retention/mailbox/backup процес и физически устройства. Няма общ срок до тези зависимости.
+
+Контактът не е Q8. Snapshot hash проверява всички **105** одобрени question surfaces (7 × 5 цели × 3 езика), а целият engine/resources остава byte-exact. Име не е нужно; Instagram-only, email-only и двата канала са допустими, празни канали с контактна заявка се отказват. Skip е достъпен и при невалиден имейл или липса на съгласие/18+. Уведомление `quiz-contact-2` ясно отделя заявката от маркетинг. Новият sender остава OFF. Новият measurement scope използва отделен opt-in v2; запазеното старо v1 съгласие само за стъпки не го разрешава.
+
+**Node обхват:** текущата suite е **1104** теста, с **30 нови** за addendum: валидиране/инжекции/контроли/дължини/неочаквани полета, точно седем въпроса, approved schema migration/legacy receipts без ретроактивни имейли, истински SQLite транзакции, паралелен same-ID acceptance, outbox leases, повторни request/drain, bounded refusal retry, ambiguous failure/crash/provider-ACK-before-DB-failure, дневен cap, fixed recipient/full seven-answer email snapshot, анонимни permission/flags/PII boundaries, authenticated metadata, correction/delete/purge и private delivery events. Няма истинско изпращане от тестовете. Старите assertions са запазени; 45 production JS, 4 server/operator modules и QA fixture се парсват в CI.
+
+**Браузърен обхват:** съществуващите 72 actual-theme BG/EN/DE × dark/light × шест ширини × motion сценария са адаптирани само за новия контакт→Skip път; старите result/resource/offline/navigation assertions са запазени. Съществуващите 6 isolated integration + 1 denied-sessionStorage сценария пазят first-submit failure, same-ID retry, receipt/no local PII, private owner denial, seven-answer details, notes/CSV/filters/offline clearing и official Auth reuse; каналите вече включват Instagram-only/email-only/both. Нови **12** native контактни сценария (3 езика × 2 теми × mobile/desktop), всеки с трите канала, invalid Skip, unchecked consent/18+, no-measurement-without-permission, anonymous once/reload, refusal to reuse old v1 permission и no contact persistence. Mock API е изрично изолиран, **не production backend**.
+
+**Защита/публикуване:** PR #51 отново е проверен като авторство `rrusev548`. Целият `app.js`, `styles.css`, DOCS, catalogue/media, модели/storage/backup/Auth/Firestore/sync са непроменени спрямо e924b95. Native сравнение пази 72 route/locale/viewport DOM изгледа извън собствените Quiz повърхности. Съществуващият 300-view axe audit и всички седем CI jobs се запазват. Проверява се действителен 0190→0191 PWA upgrade с 15 архивни ключа и офлайн Quiz; после exact-head CI/Pages и публични bytes/native случаи.
+
+Първоначалният тестов harness очакваше exception вместо съществуващия `null` при Q8 и забраняваше вече публичния owner бизнес адрес в непроменения стар `app.js`; assertions са уточнени към действителния contract и новите Quiz assets. CI parser-list тестът запазва строгата точна .js регистрация; QA .cjs се проверява отделно като CommonJS. PWA harness е коригиран да изчаква разрешен boolean от async cache проверката, вместо truthy Promise; проверките за activated worker, премахнат стар cache и точни нови bytes са запазени. Началните логове са запазени; няма твърдение за успех от първия опит. Изчерпателните стъпки за бъдещ live setup и provider ограниченията са в [QUIZ-NOTIFICATIONS.md](./QUIZ-NOTIFICATIONS.md).
+
+## Исторически отчет — v0.19.0
+
+
 Дата: 09.12.2026 (Europe/Budapest). Начален main: `6840e84ca942a3b91e3a1c3426c0fd4c336747f8`. Изпълнение директно в main, без branch/PR/force push. Публикуват се работещ локален Quiz и **изключени по подразбиране** интеграции; няма реални клиентски данни, booking URL, активен Worker или owner grant в repo.
 
 ## Обхват и оставаща работа

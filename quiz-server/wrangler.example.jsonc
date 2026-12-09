@@ -7,12 +7,31 @@
   "workers_dev": true,
   "observability": {"enabled": false},
   "d1_databases": [{"binding":"DB", "database_name":"forme-quiz-private", "database_id":"REPLACE_WITH_OWNER_FREE_D1_ID", "migrations_dir":"migrations"}],
-  "triggers": {"crons":["17 2 * * *"]},
+  "triggers": {"crons":["17 2 * * *","*/5 * * * *"]},
   "vars": {
     "POLICY_APPROVED":"false",
     "CONTACT_ENABLED":"false",
     "ANALYTICS_ENABLED":"false",
     "WEBHOOKS_ENABLED":"false",
+    // Add a restricted send_email binding named EMAIL only after verification.
+    // allowed_destination_addresses must contain only the owner's verified inbox.
+    "EMAIL_ENABLED":"false",
+    "ANON_EMAIL_ENABLED":"false",
+    // Optional private Cloudflare Event Subscription + Free Queue consumer.
+    // Do not bind a queue or enable until its account/domain/subscription match.
+    "EMAIL_DELIVERY_EVENTS_ENABLED":"false",
+    "EMAIL_EVENTS_QUEUE":"",
+    "EMAIL_EVENT_SUBSCRIPTION_ID":"",
+    "EMAIL_ACCOUNT_ID":"",
+    "EMAIL_ZONE_ID":"",
+    "EMAIL_DOMAIN":"",
+    "EMAIL_POLICY_APPROVED":"false",
+    "EMAIL_PROVIDER":"cloudflare",
+    "OWNER_EMAIL":"yordanovangel@web.de",
+    "OWNER_EMAIL_VERIFIED":"false",
+    "SENDER_EMAIL":"",
+    "SENDER_VERIFIED":"false",
+    "EMAIL_DAILY_CAP":"100",
     "LEAD_DAYS":"",
     "EVENT_DAYS":"",
     "TOMBSTONE_DAYS":"",

@@ -2,6 +2,8 @@
 
 Публичният Quiz работи локално и офлайн. Онлайн контакти, analytics, owner данни и Calendly са **изключени** в `quiz-config.js`. Това е подготвена и локално тествана интеграция, без конфигуриран Cloudflare endpoint, зададен owner или активиран webhook. Не са активирани billing, Firebase Blaze, Functions, платени планове или нови Firebase правила.
 
+**Addendum 1.1 / v0.19.1:** контакт екран след Q7, Instagram или имейл без задължително име, notice `quiz-contact-2`, private notification outbox и изключен Cloudflare email sender. Приложи **и `002_notifications.sql`** след непроменената `001.sql`; съществуващите записи се пазят. [Известия, Free условия и точни owner стъпки](./QUIZ-NOTIFICATIONS.md).
+
 ## Какво се публикува
 
 Седем въпроса, пет цели, 18 детерминистични насоки, реални съществуващи упражнения/тренировки според оборудването, BG/EN/DE, `#quiz`, device result/Retake и контрол за изчистване в Privacy. Препоръката е самооценка, без удостоверяване на техника, автоматична програма, абонамент или контактно съгласие. Wall Handstand има изрично уточнение за стена. Старият Handstand Push-Ups не се връща.
@@ -18,11 +20,11 @@
 
 ## Private backend и deploy
 
-`quiz-server/worker.mjs` използва само Web APIs и private D1. Няма публичен GET за заявки. SQL schema е `quiz-server/migrations/001.sql`. Общите `quiz-data.js`, `quiz-resources.js`, `quiz-engine.js`, `quiz-platform.js` се използват и от сървъра; клиентът не определя доверения резултат. Реалният contact snapshot съдържа седемте канонични отговора, резултат, версия на теста и notice, сървърно време и съгласие 18+/контакт. Клиентски timestamps, роли, verified bookings и допълнителни полета се отказват.
+`quiz-server/worker.mjs` използва само Web APIs и private D1. Няма публичен GET за заявки. SQL schema е `quiz-server/migrations/001.sql`, с добавъчна `002_notifications.sql` за известията. Общите `quiz-data.js`, `quiz-resources.js`, `quiz-engine.js`, `quiz-platform.js` се използват и от сървъра; клиентът не определя доверения резултат. Реалният contact snapshot съдържа седемте канонични отговора, резултат, версия на теста и notice, сървърно време и съгласие 18+/контакт. Клиентски timestamps, роли, verified bookings и допълнителни полета се отказват.
 
 В operator среда, извън GitHub/public assets:
 
-1. Влез в собствения Cloudflare Free акаунт с Wrangler. Създай private D1 и приложи migration. Копирай `wrangler.example.jsonc` в собствен конфигурационен файл извън публикуваната директория; сложи реалния D1 ID. Няма команда, която автоматично купува план.
+1. Влез в собствения Cloudflare Free акаунт с Wrangler. Създай private D1 и приложи 001, после 002 migration. Копирай `wrangler.example.jsonc` в собствен конфигурационен файл извън публикуваната директория; сложи реалния D1 ID. Няма команда, която автоматично купува план.
 2. Създай четири независими cryptographically random 32-byte secrets. `DATA_KEY` е base64url на точно 32 bytes за AES-GCM; `RECEIPT_KEY`, `ABUSE_KEY`, `CHALLENGE_KEY` са поне 43 случайни символа. Постави ги с `wrangler secret put`, без токени в чат, repo, URL или логове. Загубата на DATA_KEY прави контактите нечетими; защити operator копие. Не включвай request-body logging/observability.
 3. Настрой одобрените `LEAD_DAYS`, `EVENT_DAYS`, `TOMBSTONE_DAYS` (1–365), `RETENTION_TEXT`, `CONTROLLER_NAME`, `PRIVACY_CONTACT`. За discussion може да се разгледа **неодобрено предложение** 90 дни за заявки, 30 дни за събития и 30 дни за deletion tombstones. Това **не е действаща политика**. Изтриването обхваща всички lead statuses след избрания срок; няма скрито безкрайно съхранение на clients. Ако трябва отделна клиентска система, тя е бъдеща задача с отделни правила.
 4. Първо deploy с всички флагове false. Провери live отказите за guest/Pro/unverified/role expired/revoked/чужд Origin и schema/size/rate ограниченията. Test contact само с `example.test`, не реални клиентски данни. Провери D1 няма public sharing/REST key за браузъра.
