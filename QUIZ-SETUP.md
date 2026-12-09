@@ -1,8 +1,21 @@
 # FORME Quiz — настройване при бюджет 0 €
 
-Публичният Quiz работи локално и офлайн. Онлайн контакти, analytics, owner данни и Calendly са **изключени** в `quiz-config.js`. Това е подготвена и локално тествана интеграция, без конфигуриран Cloudflare endpoint, зададен owner или активиран webhook. Не са активирани billing, Firebase Blaze, Functions, платени планове или нови Firebase правила.
+Публичният Quiz работи локално и офлайн. Онлайн контакти, analytics, owner данни и Calendly са **изключени** в `quiz-config.js`. На 09.12.2026 реалният backend е внедрен в съществуващия Cloudflare Worker, с изключено събиране и изпращане. Frontend още не е свързан към него; owner и email настройките остават незавършени. Не са активирани billing, Firebase Blaze, Functions, платени планове или нови Firebase правила.
 
 **Addendum 1.1 / v0.19.1:** контакт екран след Q7, Instagram или имейл без задължително име, notice `quiz-contact-2`, private notification outbox и изключен Cloudflare email sender. Приложи **и `002_notifications.sql`** след непроменената `001.sql`; съществуващите записи се пазят. [Известия, Free условия и точни owner стъпки](./QUIZ-NOTIFICATIONS.md).
+
+## Проверено внедряване — 09.12.2026
+
+- Удостоверяването с ограничените защитени Cloudflare променливи е успешно. Стойностите им не се извеждат и не са в Git.
+- Обновен е съществуващият `forme-quiz` на `https://forme-quiz.yordanovangel.workers.dev`; запазени са `forme-quiz-private` и binding `DB`. Не е създаван дубликат на Worker или база.
+- `001.sql` и `002_notifications.sql` са приложени и присъстват в `d1_migrations`. Базата няма leads, notification записи, events или owner grants. Повторната проверка не открива foreign-key нарушения.
+- Седемте внедрени модула съвпадат байт по байт с проверения source от main `2c80ae50703e60b6582924b3ce86018f7f4ab1cd`. Hello World е заменен чрез официалния Workers API; Wrangler конфигурацията с реалните съществуващи IDs е подготвена само в защитената operator среда.
+- Инсталирани са `DATA_KEY`, `RECEIPT_KEY`, `ABUSE_KEY`, `CHALLENGE_KEY`; преди това Worker няма app secrets. Стойностите са запазени извън repo и не се публикуват. Не ги генерирай отново при следващ deploy; прехвърли operator backup в одобрено защитено хранилище преди приемане на лични данни.
+- Настроени са cron `17 2 * * *` и `*/5 * * * *`. Обработчиците не извършват purge/send при изключена основна политика. Contact, analytics, webhook, email и delivery флаговете остават false; request-body observability/logpush не е включен.
+- **Външната HTTP проверка е BLOCKED:** тази работна среда получава Cloudflare 1010 (`browser_signature_banned`, HTTP 403) преди приложението. Отказът не е заобикалян. Успешният API upload и сравнението на source не доказват работещ публичен HTTP път. След отстраняване на отказа изключеният backend трябва да връща JSON `not_enabled`/503; това още не е потвърдено отвън.
+- **Email и owner са NEEDS SETUP:** няма `EMAIL` binding, действителен sender или owner grant. Email Routing read с текущия токен връща 403/10000; състоянието на домейн/verified destination в акаунта не може да бъде установено с тези права. Това не е доказателство, че такива настройки липсват в целия акаунт.
+
+Това приключва 2 от 4 етапа на текущия deploy обхват: достъп/ресурси и миграции/deploy OFF. Owner/secrets и email/live подготовката са частично изпълнени. Няма production контактна заявка, изпратен имейл или end-to-end live приемане. Runtime остава v0.19.1; не се променят приложение, CSP, кеш или работата на rrusev548.
 
 ## Какво се публикува
 
@@ -12,7 +25,7 @@
 
 ## Точно какво липсва за активиране
 
-1. Собственикът потвърди, че има **Cloudflare Free акаунт**. В текущата среда няма Cloudflare plugin, Wrangler login или предоставена защитена връзка към него. Остава owner-controlled Workers Free + D1 Free endpoint. Не преминавай на Paid. Free към 09.12.2026: 100 000 Worker заявки/ден и 10 ms CPU/заявка; D1 5 млн. прочетени реда/ден, 100 000 записани/ден и 5 GB общо. При изчерпване връщаме отказ, без автоматично платено надграждане. Измери действителния CPU и D1 разход в Free среда преди live: тестовете с SQLite не доказват Worker runtime/квотите при реален товар.
+1. Провери публичния HTTP достъп след отстраняване на наблюдавания Cloudflare 1010 и измери Worker CPU/D1 usage в действителния Free акаунт. Текущият токен удостоверява Workers/D1 операциите; няма потвърдени Email Routing права. Не преминавай на Paid. Free към 09.12.2026: 100 000 Worker заявки/ден и 10 ms CPU/заявка; D1 5 млн. прочетени реда/ден, 100 000 записани/ден и 5 GB общо. При изчерпване връщаме отказ, без автоматично платено надграждане. Локалните SQLite тестове и успешният deploy не доказват Free CPU/квотите при реален товар.
 2. Реален собственик/администратор: проверен Firebase UID, signed `formeQuizAdmin:{schema:1,validUntil:<epoch seconds>}` **и** отделен активен ред в private D1 `grants`. Pro и trainer не дават тази роля.
 3. Одобрена конкретна политика за срокове, администратор на данните и работещ контакт за достъп/корекция/изтриване/оттегляне. Настрой всички полета от секцията по-долу и публикувай еднаквите BG/EN/DE notice текстове. Не приемаме мълчаливо одобрение.
 4. Реален безплатен **30-минутен Calendly event URL**. Собственикът потвърди на 09.12.2026, че още няма. До тогава CTA е скрит.
@@ -24,8 +37,8 @@
 
 В operator среда, извън GitHub/public assets:
 
-1. Влез в собствения Cloudflare Free акаунт с Wrangler. Създай private D1 и приложи 001, после 002 migration. Копирай `wrangler.example.jsonc` в собствен конфигурационен файл извън публикуваната директория; сложи реалния D1 ID. Няма команда, която автоматично купува план.
-2. Създай четири независими cryptographically random 32-byte secrets. `DATA_KEY` е base64url на точно 32 bytes за AES-GCM; `RECEIPT_KEY`, `ABUSE_KEY`, `CHALLENGE_KEY` са поне 43 случайни символа. Постави ги с `wrangler secret put`, без токени в чат, repo, URL или логове. Загубата на DATA_KEY прави контактите нечетими; защити operator копие. Не включвай request-body logging/observability.
+1. Използвай съществуващите Worker и private D1, защитената operator конфигурация и migration ledger. Миграциите 001 и 002 вече са приложени; не създавай втора база и не изпълнявай сляпо DDL повторно. При нова среда копирай `wrangler.example.jsonc` извън публикуваната директория и използвай реалните IDs на същите ресурси. Няма команда, която автоматично купува план.
+2. Запази четирите вече инсталирани независими cryptographically random 32-byte secrets. `DATA_KEY` е base64url на точно 32 bytes за AES-GCM; `RECEIPT_KEY`, `ABUSE_KEY`, `CHALLENGE_KEY` са поне 43 случайни символа. Само при първоначално изграждане на отделна празна среда се създават нови ключове. Използвай `wrangler secret put` или официалния Secrets API, без стойности в чат, repo, URL или логове. Загубата на DATA_KEY прави контактите нечетими; защити operator копие. Не включвай request-body logging/observability.
 3. Настрой одобрените `LEAD_DAYS`, `EVENT_DAYS`, `TOMBSTONE_DAYS` (1–365), `RETENTION_TEXT`, `CONTROLLER_NAME`, `PRIVACY_CONTACT`. За discussion може да се разгледа **неодобрено предложение** 90 дни за заявки, 30 дни за събития и 30 дни за deletion tombstones. Това **не е действаща политика**. Изтриването обхваща всички lead statuses след избрания срок; няма скрито безкрайно съхранение на clients. Ако трябва отделна клиентска система, тя е бъдеща задача с отделни правила.
 4. Първо deploy с всички флагове false. Провери live отказите за guest/Pro/unverified/role expired/revoked/чужд Origin и schema/size/rate ограниченията. Test contact само с `example.test`, не реални клиентски данни. Провери D1 няма public sharing/REST key за браузъра.
 5. Дай owner role само след проверка на собственика. `owner-role.mjs` е operator-only dry run по подразбиране; при `--apply` използва ADC + официалния firebase-admin, пази всички други claims. Изисква `FORME_QUIZ_OWNER_UID` и `FORME_QUIZ_OWNER_UNTIL`. Подготви D1 grant с `uid`, `expires`, `min_iat`, `active=1` чрез параметризирания private D1 операторски интерфейс. Не прави първия регистриран потребител admin. При отнемане: **първо `active=0` в D1**, после махни само quiz claim. Claim токените са максимум 5 минути стари; това не проверява незабавно произволна Firebase Auth revocation. D1 grant дава незабавния quiz отказ при operator revocation.

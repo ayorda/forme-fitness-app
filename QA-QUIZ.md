@@ -1,6 +1,12 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
-## Addendum 1.1 / v0.19.1 — текущ ограничен обхват
+## Cloudflare deploy — 09.12.2026, без live collection
+
+Четири отделни operator етапа: удостоверяване/съществуващи ресурси → миграции/deploy OFF → secrets/owner → email/подготовка на Submit. Първите два са завършени, последните два са частични. Успешно удостоверяване, същият Worker/D1/DB, migration ledger 001/002, нула foreign-key нарушения, нула leads/events/notification записи/grants. Четирите app secrets са инсталирани, седемте remote модула са byte-exact към main `2c80ae5`; използван е официалният Cloudflare API. Cron schedules са настроени, обработката остава изключена от основната политика. Няма нова база, платен план или промяна на frontend/Auth/rrusev548.
+
+Публичният HTTP probe е отказан с Cloudflare 1010 преди приложението и не е заобикалян. Email Routing read е 403/10000 с наличния токен; няма конфигуриран EMAIL binding/sender в Worker. Owner claim/grant и конкретната retention/mailbox/backup политика остават незавършени. Не са създавани test leads в production, не е изпращано писмо и няма live security/Free CPU/inbox приемане. Предишните локални/CI/UI резултати по-долу не се представят като нови production HTTP/email тестове. [Състояние и точни оставащи стъпки](./QUIZ-SETUP.md).
+
+## Addendum 1.1 / v0.19.1 — техническа доставка
 
 Пет технически етапа: основа/авторство/provider → optional контакт след Q7 → private outbox → Dashboard/privacy/BG-EN-DE → тестове/main/CI/Pages/public. Това е отделна добавка към Quiz, **не промяна на старите 13/20 основи + 7 незавършени задачи/общо приемане**. Видеата остават PAUSED34/48. Live contact/email/Dashboard приемането чака реални Free backend, verified sender/domain/recipient, owner grant, retention/mailbox/backup процес и физически устройства. Няма общ срок до тези зависимости.
 
