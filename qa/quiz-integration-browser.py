@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     with page.expect_download() as downloaded:page.locator('[data-qz-admin=csv]').click()
     assert downloaded.value.suggested_filename=='forme-leads-page.csv'
     page.locator('#qz-admin-filters [name=goal]').select_option('handstand');page.locator('#qz-admin-filters button').click();assert page.locator('.qz-root table tbody tr').count()==0
-    page.locator('#qz-admin-filters [name=goal]').select_option('');page.locator('#qz-admin-filters button').click();page.locator('.qz-root table tbody tr').wait_for();ctx.set_offline(True);assert page.locator('.qz-root table').count()==0;ctx.set_offline(False)
+    page.locator('#qz-admin-filters [name=goal]').select_option('');page.locator('#qz-admin-filters button').click();page.locator('.qz-root table tbody tr').wait_for();ctx.set_offline(True);page.wait_for_function('()=>navigator.onLine===false');page.locator('.qz-root table').wait_for(state='detached');ctx.set_offline(False)
     if width==1280:
      same=page.evaluate("""async()=>{const sdk=await import('./vendor/firebase-auth-13.3.0.js');const app=sdk.initializeApp({apiKey:'AIza'+'A'.repeat(35),projectId:'demo-forme-quiz',appId:'1:123:web:123'},'quiz-native-fixture');const a=sdk.initializeAuth(app,{persistence:sdk.browserLocalPersistence});sdk.connectAuthEmulator(a,'http://127.0.0.1:9099',{disableWarnings:true});return a===sdk.initializeAuth(app,{persistence:sdk.browserLocalPersistence});}""");assert same
     R['csp']+=page.evaluate('window.qzCsp||[]');R['cases'].append(dict(language=language,width=width,retainedRetry=True,noLocalContact=True,sevenAnswerDetails=True,ownerNotes=True,csv=True,offlinePrivateClear=True,officialSameAuth=width==1280));ctx.close()

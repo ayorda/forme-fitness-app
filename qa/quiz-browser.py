@@ -31,6 +31,7 @@ with sync_playwright() as pw:
        if any(h in req.url for h in ['googleapis.com','cloudflare','workers.dev']):R['productionRequests'].append(req.url.split('?')[0])
       page.on('request',request)
       page.goto(base+'?utm_source=instagram#home',wait_until='domcontentloaded');page.locator('[data-qz-action=open]').wait_for()
+      page.evaluate('()=>document.fonts.ready')
       assert page.locator('html').get_attribute('data-theme')==theme,(language,width,'wrong actual theme')
       box=page.locator('[data-qz-action=open]').bounding_box();assert box['y']+box['height']<=height-62,(language,theme,width,'CTA below fold',box)
       assert page.locator('.home-hero').count()==1
