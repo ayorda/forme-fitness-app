@@ -1,0 +1,16 @@
+const encoder=new TextEncoder();
+const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+const un64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+export const equal=(a,b)=>{if(typeof a!=='string'||typeof b!=='string')return false;let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;};
+export const hash=async s=>b64(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
+export async function hmac(secret,text){const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64(await crypto.subtle.sign('HMAC',key,encoder.encode(text)));}
+export async function seal(secret,value){const iv=crypto.getRandomValues(new Uint8Array(12)),key=await crypto.subtle.importKey('raw',un64(secret),'AES-GCM',false,['encrypt']);return b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(value))));}
+export async function open(secret,value){const [iv,data]=value.split('.'),key=await crypto.subtle.importKey('raw',un64(secret),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(iv)},key,un64(data))));}
+let keys=null,keysUntil=0;
+export async function verifyFirebase(token,project,fetcher=fetch,now=Date.now()/1000){
+ if(typeof token!=='string'||token.length>8192)throw Error('access');const parts=token.split('.');if(parts.length!==3)throw Error('access');let head,p;try{head=JSON.parse(new TextDecoder().decode(un64(parts[0])));p=JSON.parse(new TextDecoder().decode(un64(parts[1])));}catch{throw Error('access');}
+ if(!head||typeof head!=='object'||!p||typeof p!=='object'||head.alg!=='RS256'||typeof head.kid!=='string'||head.kid.length>100||p.aud!==project||p.iss!=='https://securetoken.google.com/'+project||typeof p.sub!=='string'||!p.sub.length||p.sub.length>128||!Number.isInteger(p.exp)||p.exp<=now||!Number.isInteger(p.iat)||p.iat>now+30||now-p.iat>300||!Number.isInteger(p.auth_time)||p.auth_time>now+30||p.email_verified!==true)throw Error('access');
+ if(!keys||now>=keysUntil||!keys.some(k=>k.kid===head.kid)){const r=await fetcher('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',{redirect:'error'});if(!r.ok)throw Error('access');keys=(await r.json()).keys;keysUntil=now+Math.min(3600,Number(r.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1]||300));}
+ const jwk=keys.find(k=>k.kid===head.kid);if(!jwk)throw Error('access');const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,un64(parts[2]),encoder.encode(parts[0]+'.'+parts[1])))throw Error('access');return p;
+}
+export async function verifyWebhook(raw,header,secret,now=Date.now()/1000){const p=Object.fromEntries((header||'').split(',').map(x=>x.split('=')));if(!/^\d+$/.test(p.t)||Math.abs(now-Number(p.t))>300||!/^[a-f0-9]{64}$/.test(p.v1||''))return false;const sig=await hmac(secret,p.t+'.'+raw),bytes=un64(sig),hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return equal(hex,p.v1);}
