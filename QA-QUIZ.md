@@ -10,6 +10,12 @@
 
 Добавени са **12** изолирани теста: default-OFF/конфигурация/време/cron/recipient/sender; фиксирано съдържание; stable idempotency при повторено събитие; безопасна причина за recipient отказ; timeout/abort без resend; sending-only read refusal; грешни message metadata; bounded status polling; действителният scheduled entry point без D1; липса на публичен bypass; защита на нормалния retention cron при сгрешена test конфигурация. Синтетичният DB обект хвърля при всеки достъп. Тези тестове сами по себе си не доказват реално писмо; действителният send/log/inbox резултат се отчита отделно.
 
+### Поправка на Worker съвместимостта — 10.12.2026
+
+Първият production cron е наблюдаван в Worker Tail, но приключи с `acceptance_unknown`, без HTTP код или Message ID; временното действие след това е изключено. Разследването установи, че действителният compatibility date е `2026-12-01`, без `fetch_redirect_error`. Официалният [workerd compatibility contract](https://github.com/cloudflare/workerd/blob/main/src/workerd/io/compatibility-date.capnp) активира `redirect: "error"` по подразбиране от `2026-12-22`; преди това конструкторът отказва заявката преди мрежово I/O.
+
+Само Resend POST и status GET преминават към `redirect: "manual"`, с изричен отказ на всички 3xx преди обработване на отговора. Location не се следва, credentials не се препращат, отказът не задейства автоматичен resend. Невалиден Message ID вече запазва реалния HTTP код, без да логва съдържанието му. Пет нови регресии проверяват runtime contract, 301/302/303/307/308 при lead и diagnostic, redirect при status GET и запазване на HTTP200 при невалиден ID. Това са изолирани тестове, а не доказателство за доставка. Всеки необходим опит след поправката използва същите nonce/idempotency key и точно същия payload в 24-часовия provider прозорец. Няма нов тестов идентификатор или автоматична серия от писма.
+
 ## Resend адаптер без собствен домейн — 09.12.2026
 
 Текущият ограничен activation план има четири стъпки: реална конфигурация/provider → server adapter/защити → тестове/main/deploy OFF → owner key/verification/policy и реално получено писмо. Това не е нова Quiz система или завършено live приемане. Resend Free shared testing sender е ограничен до verified account email; не допускаме произволен recipient и не използваме чужд домейн. Публичните contact/analytics/email флагове остават OFF.
