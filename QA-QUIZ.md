@@ -1,5 +1,15 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+## Операторски Email Delivery Test — 10.12.2026
+
+Собственикът изрично разреши едно писмо с фиксирани subject/body, без D1/Firebase промени или публично събиране, и поиска съществуващият Production `RESEND_API_KEY` да остане **Variable**. Той вече е наличен като `plain_text`; стойността не се извежда, логва или записва в операторски файлове. Deploy/cleanup трябва да запазват plain-text и secret bindings чрез `keep_bindings`, без сериализиране на ключа в metadata файлове. Това изрично указание замества по-старото предложение за преместване на този ключ в Secret.
+
+Съществуващата опашка изпраща само след lead/D1 запис. Добавен е тесен **доверен Scheduler diagnostic**, който не ползва опашката и не добавя публичен HTTP endpoint. Нужни са отделен изключен по подразбиране test флаг, nonce, точно една календарна cron минута и валиден прозорец до 10 минути. Production policy/contact/analytics/email трябва да останат OFF. Един provider idempotency key за nonce ограничава повторно доставен cron event; след теста cron/flag се премахват или изключват. Другите два cron jobs се запазват. Няма нов Worker, D1 миграция, частни данни или промяна на owner роли.
+
+Действието използва същия Resend HTTP адаптер и точно зададените subject/body/recipient. Логва само безопасни HTTP кодове, Message ID и отчетен provider status, без request headers/env/provider body. След един send прави най-много две read-only статус проверки; няма повторен send при отказ/timeout. API ACK не означава доставено писмо или попадане във входяща поща. Недостъпни provider logs не се превръщат във фиктивен `delivered`.
+
+Добавени са **12** изолирани теста: default-OFF/конфигурация/време/cron/recipient/sender; фиксирано съдържание; stable idempotency при повторено събитие; безопасна причина за recipient отказ; timeout/abort без resend; sending-only read refusal; грешни message metadata; bounded status polling; действителният scheduled entry point без D1; липса на публичен bypass; защита на нормалния retention cron при сгрешена test конфигурация. Синтетичният DB обект хвърля при всеки достъп. Тези тестове сами по себе си не доказват реално писмо; действителният send/log/inbox резултат се отчита отделно.
+
 ## Resend адаптер без собствен домейн — 09.12.2026
 
 Текущият ограничен activation план има четири стъпки: реална конфигурация/provider → server adapter/защити → тестове/main/deploy OFF → owner key/verification/policy и реално получено писмо. Това не е нова Quiz система или завършено live приемане. Resend Free shared testing sender е ограничен до verified account email; не допускаме произволен recipient и не използваме чужд домейн. Публичните contact/analytics/email флагове остават OFF.

@@ -1,7 +1,7 @@
 /* Cloudflare Workers + private D1. Disabled until explicit free-tier/operator setup. */
 import '../quiz-resources.js';import '../quiz-data.js';import '../quiz-engine.js';import '../quiz-platform.js';
 import {hash,hmac,equal,seal,open,verifyFirebase,verifyWebhook} from './security.mjs';
-import {leadNotification,anonymousNotification,notificationMeta,notificationSummary,drainNotifications,deliveryEvents} from './notifications.mjs';
+import {leadNotification,anonymousNotification,notificationMeta,notificationSummary,drainNotifications,deliveryEvents,runEmailDeliveryTest} from './notifications.mjs';
 const D=globalThis.FORME_QUIZ_DATA,E=globalThis.FORME_QUIZ_ENGINE,P=globalThis.FORME_QUIZ_PLATFORM;
 const ORIGIN='https://ayorda.github.io',PROJECT='forme-fitness-83c13';
 const now=()=>Math.floor(Date.now()/1000),iso=n=>new Date(n*1000).toISOString();
@@ -57,4 +57,4 @@ export async function handle(request,env,ctx){const origin=request.headers.get('
  if(path==='/subject'){if(!exact(body,body.operation==='correct'?['receipt','operation','contact']:['receipt','operation'])||typeof body.receipt!=='string'||body.receipt.length>100)throw Error('payload');const row=await first(env,'SELECT * FROM leads WHERE receipt_hash=?',await hash(body.receipt));if(!row)throw Error('access');if(body.operation==='export'){const doc=await unpack(env,row);delete doc.notes;delete doc.notification;return reply(doc,200,origin);}if(body.operation==='delete')return reply(await remove(env,row,'subject'),200,origin);if(body.operation==='correct')return reply(await saveContact(env,row,body.contact,'subject'),200,origin);throw Error('payload');}
  throw Error('missing');
  }catch(error){const code=['access','payload','rate','conflict','missing','disabled'].includes(error.message)?error.message:'unavailable';return reply({error:code},({access:403,payload:400,rate:429,conflict:409,missing:404,disabled:503})[code]||503,origin);}}
-export default{fetch:handle,queue:deliveryEvents,scheduled:(event,env,ctx)=>{if(enabled(env))ctx.waitUntil((async()=>{if(event.cron==='17 2 * * *')await purge(env);await drainNotifications(env);})());}};
+export default{fetch:handle,queue:deliveryEvents,scheduled:(event,env,ctx)=>{if(/^\d{1,2} \d{1,2} \d{1,2} \d{1,2} \*$/.test(env.EMAIL_DELIVERY_TEST_CRON||'')&&event.cron===env.EMAIL_DELIVERY_TEST_CRON){ctx.waitUntil(runEmailDeliveryTest(event,env));return;}if(enabled(env))ctx.waitUntil((async()=>{if(event.cron==='17 2 * * *')await purge(env);await drainNotifications(env);})());}};
