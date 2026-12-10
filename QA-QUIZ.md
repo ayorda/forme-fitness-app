@@ -1,5 +1,13 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+## Resend адаптер без собствен домейн — 09.12.2026
+
+Текущият ограничен activation план има четири стъпки: реална конфигурация/provider → server adapter/защити → тестове/main/deploy OFF → owner key/verification/policy и реално получено писмо. Това не е нова Quiz система или завършено live приемане. Resend Free shared testing sender е ограничен до verified account email; не допускаме произволен recipient и не използваме чужд домейн. Публичните contact/analytics/email флагове остават OFF.
+
+Добавени са **13** server теста към съществуващата notification suite: verified account/recipient/key/sender gates без EMAIL binding; реален SQLite lead ACK преди mock HTTP dispatch; седемте отговора/Instagram-only/fixed URL/секретен Authorization/stable idempotency key; паралелни drains/same request; идентичен retry body и Retry-After; максимум три explicit daily/rate отказа; monthly/auth/recipient/validation/409 откази без PII в грешките; network/5xx/malformed/невалиден provider ID без blind resend; response cap/cancel; bounded HTTP-date backoff; crash след изтичане на 24-hour key; отхвърляне на Cloudflare delivery events при Resend; действителен 10-second HTTP abort. Старите Cloudflare и всички предишни assertions се запазват.
+
+Тестовете използват синтетични `example.test` данни и изричен HTTP mock, без истински Resend ключ или изпратено писмо. Няма промяна в frontend/CSP/PWA/design/Auth/sync/storage/media, нито нова миграция. Първият общ run откри единствено неактуалния README брояч 1104 вместо новите 1117; коригиран е само този собствен брояч, без отслабване на строгия count assertion. За live успех са задължителни реален Free акаунт/ключ, recipient verification, одобрена provider/mailbox/backup retention политика, достъпен backend, проверен owner и действително получено писмо. [Настройване и ограничения](./QUIZ-NOTIFICATIONS.md).
+
 ## Cloudflare deploy — 09.12.2026, без live collection
 
 Четири отделни operator етапа: удостоверяване/съществуващи ресурси → миграции/deploy OFF → secrets/owner → email/подготовка на Submit. Първите два са завършени, последните два са частични. Успешно удостоверяване, същият Worker/D1/DB, migration ledger 001/002, нула foreign-key нарушения, нула leads/events/notification записи/grants. Четирите app secrets са инсталирани, седемте remote модула са byte-exact към main `2c80ae5`; използван е официалният Cloudflare API. Cron schedules са настроени, обработката остава изключена от основната политика. Няма нова база, платен план или промяна на frontend/Auth/rrusev548.

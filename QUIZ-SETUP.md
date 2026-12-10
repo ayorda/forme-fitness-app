@@ -2,9 +2,15 @@
 
 Публичният Quiz работи локално и офлайн. Онлайн контакти, analytics, owner данни и Calendly са **изключени** в `quiz-config.js`. На 09.12.2026 реалният backend е внедрен в съществуващия Cloudflare Worker, с изключено събиране и изпращане. Frontend още не е свързан към него; owner и email настройките остават незавършени. Не са активирани billing, Firebase Blaze, Functions, платени планове или нови Firebase правила.
 
-**Addendum 1.1 / v0.19.1:** контакт екран след Q7, Instagram или имейл без задължително име, notice `quiz-contact-2`, private notification outbox и изключен Cloudflare email sender. Приложи **и `002_notifications.sql`** след непроменената `001.sql`; съществуващите записи се пазят. [Известия, Free условия и точни owner стъпки](./QUIZ-NOTIFICATIONS.md).
+**Addendum 1.1 / v0.19.1:** контакт екран след Q7, Instagram или имейл без задължително име, notice `quiz-contact-2`, private notification outbox и изключен email sender. Миграциите **001 и 002** вече са приложени в съществуващата D1; не се изпълняват сляпо повторно. Новият server-only Resend адаптер допуска тестов sender без собствен домейн само към потвърдения account email. [Известия, Free условия и точни owner стъпки](./QUIZ-NOTIFICATIONS.md).
 
-## Проверено внедряване — 09.12.2026
+## Resend без собствен домейн — следващо активиране
+
+Собственикът изрично посочи, че `forme-fitness.com` не е негов домейн. Той не се използва и DNS не се променя. Избраният тесен вариант е Resend Free тестов sender `onboarding@resend.dev`, разрешен само до имейла на самия Resend акаунт. Нужен е Free акаунт точно на `yordanovangel@web.de`, потвърдена поща и `RESEND_API_KEY` с Sending access, поставен само в защитена operator среда/Worker secret. Текущо такъв ключ няма; контактите и email остават OFF. Първоначалният Cloudflare sender остава поддържан, но неговите domain/binding изисквания не блокират Resend варианта.
+
+Няма нова миграция, втори Worker, промяна на седемте въпроса, дизайн, Auth или данни. Resend adapter пази същите atomic lead/outbox ACK, лимити и не-повторение на ambiguous dispatch; добавя стабилен provider idempotency key, HTTP timeout/abort и ограничени безопасни грешки. Provider ACK не доказва получено писмо. Новият доставчик/неговата Free 30-day retention и mailbox процесът трябва да бъдат включени в одобрената политика преди реални клиентски данни. [Точни бутони и настройки](./QUIZ-NOTIFICATIONS.md#точни-действия-на-собственика-за-бъдещо-активиране).
+
+## Проверено първоначално внедряване — 09.12.2026
 
 - Удостоверяването с ограничените защитени Cloudflare променливи е успешно. Стойностите им не се извеждат и не са в Git.
 - Обновен е съществуващият `forme-quiz` на `https://forme-quiz.yordanovangel.workers.dev`; запазени са `forme-quiz-private` и binding `DB`. Не е създаван дубликат на Worker или база.

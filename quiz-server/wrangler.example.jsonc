@@ -13,8 +13,9 @@
     "CONTACT_ENABLED":"false",
     "ANALYTICS_ENABLED":"false",
     "WEBHOOKS_ENABLED":"false",
-    // Add a restricted send_email binding named EMAIL only after verification.
-    // allowed_destination_addresses must contain only the owner's verified inbox.
+    // Resend testing mode needs only RESEND_API_KEY as a Worker secret.
+    // It may send ONLY to the verified Resend account email; no owned domain.
+    // Native Cloudflare remains supported with a verified restricted EMAIL binding.
     "EMAIL_ENABLED":"false",
     "ANON_EMAIL_ENABLED":"false",
     // Optional private Cloudflare Event Subscription + Free Queue consumer.
@@ -26,10 +27,12 @@
     "EMAIL_ZONE_ID":"",
     "EMAIL_DOMAIN":"",
     "EMAIL_POLICY_APPROVED":"false",
-    "EMAIL_PROVIDER":"cloudflare",
+    "EMAIL_PROVIDER":"resend",
+    "RESEND_ACCOUNT_EMAIL":"",
+    "RESEND_ACCOUNT_VERIFIED":"false",
     "OWNER_EMAIL":"yordanovangel@web.de",
     "OWNER_EMAIL_VERIFIED":"false",
-    "SENDER_EMAIL":"",
+    "SENDER_EMAIL":"onboarding@resend.dev",
     "SENDER_VERIFIED":"false",
     "EMAIL_DAILY_CAP":"100",
     "LEAD_DAYS":"",
