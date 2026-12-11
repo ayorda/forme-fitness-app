@@ -81,6 +81,7 @@ jobs:
           node --check auth-config.js
           node --check vendor/firebase-auth-13.3.0.js
           node --input-type=commonjs --check < qa/quiz-server-fixture.cjs
+          node --input-type=commonjs --check < qa/quiz-http-fixture.cjs
           node --input-type=module --check < quiz-server/notifications.mjs
           node --input-type=module --check < quiz-server/worker.mjs
           node --input-type=module --check < quiz-server/security.mjs
@@ -158,6 +159,7 @@ jobs:
         run: |
           python qa/quiz-integration-browser.py
           python qa/quiz-contact-browser.py
+          python qa/quiz-submit-browser.py
       - name: Native seven-question quiz, 72 locale/theme/viewport/motion cases and offline
         run: python qa/quiz-browser.py
       - name: Four Yoga Music styles, automatic/manual selection and complete player lifecycle
@@ -189,6 +191,9 @@ jobs:
             qa-results/csp.json
             qa-results/yoga-audio.json
             qa-results/quiz-integration.json
+            qa-results/quiz-contact.json
+            qa-results/quiz-submit.json
+            qa-results/submit-*.png
             qa-results/quiz.json
             qa-results/quiz-*.png
             qa-results/yoga-music.json

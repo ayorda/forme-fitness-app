@@ -1,4 +1,6 @@
-# FORME — план и напредък v0.19.1
+# FORME — план и напредък v0.19.2
+
+**11.12.2026 — Quiz Submit feedback:** възпроизведен е disabled бутон при умишлено изключени API/contact/privacy настройки. Добавени са непосредствена причина, конкретни грешки, loading/timeout и безопасен HTTP тест на Worker обработчика с RAM данни и тестов email provider. Реалното клиентско събиране остава OFF; няма нов имейл или production Lead. Това не приключва live приемането и не променя 13/20 основи + 7 незавършени задачи/общо приемане. [QA](./QA-QUIZ.md).
 
 **09.12.2026 — Quiz Addendum 1.1:** след непроменения Q7 — доброволен Instagram/email/име и свободен Skip. Подготвени са защитен outbox, Cloudflare Free owner известия, bounded retry и delivery metadata, privacy и Dashboard колони; реалните контакти/имейли остават OFF до конфигурация. Пет отделни технически стъпки; live приемането е зависимо от verified domain/sender/recipient, private backend/owner grant/retention и реални устройства. [Настройване](./QUIZ-NOTIFICATIONS.md) · [QA](./QA-QUIZ.md). **13/20 основи + 7 незавършени задачи/общо приемане** остават непроменени; обща продуктова дата няма.
 

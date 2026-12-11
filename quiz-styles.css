@@ -7,3 +7,6 @@
 @media(prefers-reduced-motion:reduce){.qz-root *,.qz-card *{scroll-behavior:auto;transition:none;animation:none}}
 .qz-card-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%;z-index:-2}.qz-card:has(.qz-card-photo){background:#101b16;color:#f1f7ee}.qz-card:has(.qz-card-photo):after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1711f5 15%,#0b1711c9 62%,#0b17118a)}.qz-card:has(.qz-card-photo) .qz-chips{color:#d0ddcd}
 .qz-chart dd{display:flex;align-items:center;gap:8px;flex-shrink:0}.qz-chart-track{display:block;width:76px;height:7px;border-radius:4px;background:#62735c44;overflow:hidden}.qz-chart-track>span{display:block;height:100%;background:var(--lime);border-radius:4px}
+
+/* Contact feedback stays within the existing Quiz surface. */
+.qz-field-error{font-size:13px;color:var(--text);line-height:1.45}.qz-field-error[hidden]{display:none}.qz-form [aria-invalid="true"]{border-color:var(--text);outline:1px solid var(--text);outline-offset:2px}

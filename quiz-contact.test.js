@@ -15,6 +15,15 @@ test('optional Instagram-only, email-only and both-channel contacts need no name
 test('empty channels, mismatched preference, missing permission and missing adult confirmation are rejected',()=>{
  for(const c of [contact(),contact({instagram:'example',method:'email'}),contact({email:'one@example.test'}),contact({instagram:'example',consent:false}),contact({instagram:'example',adult:false}),{...contact({instagram:'example'}),admin:true}])assert.equal(P.contactValid(c),false);
 });
+test('contact feedback identifies each invalid field without weakening the submission contract',()=>{
+ const c=contact({firstName:'<b>bad</b>',email:'broken',instagram:'https://evil.test',method:'phone',consent:false,adult:false});
+ assert.deepEqual(P.contactErrors(c),{firstName:'contact.invalidName',email:'contact.invalidEmail',instagram:'contact.invalidInstagram',method:'contact.invalidMethod',consent:'contact.permissionRequired',adult:'contact.adultRequired'});assert.equal(P.contactValid(c),false);
+ for(const locale of D.languages)for(const key of Object.values(P.contactErrors(c)))assert.ok(D.get(key,locale)&&D.get(key,locale)!==key);
+});
+test('empty email is valid with Instagram and no phone or name is required; empty channels get specific feedback',()=>{
+ for(const c of [contact({instagram:'example'}),contact({email:'one@example.test',method:'email'}),contact({instagram:'example',email:'one@example.test'})]){assert.deepEqual(P.contactErrors(c),{});assert.equal(P.contactValid(c),true);}
+ assert.deepEqual(P.contactErrors(contact()),{instagram:'contact.channelRequired'});assert.deepEqual(P.contactErrors(contact({method:'email'})),{email:'contact.channelRequired'});assert.equal(P.contactValid({...contact({instagram:'example'}),phone:'123'}),false);
+});
 test('contact normalization rejects injection, controls, oversize and malformed supplied channels',()=>{
  for(const instagram of ['https://instagram.com/example','example/evil','<script>','x\ny','x\u007fy','a'.repeat(31),'..name','name..test','name.','@'])assert.equal(P.contactValid(contact({instagram})),false,instagram);
  for(const email of ['broken','x@example.test\nBcc: other@example.test','<x>@example.test','x'.repeat(255)])assert.equal(P.contactValid(contact({email,instagram:'valid',method:'instagram'})),false);
