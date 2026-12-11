@@ -5,7 +5,12 @@ const now=()=>Math.floor(Date.now()/1000),iso=t=>new Date(t*1000).toISOString();
 const email=v=>typeof v==='string'&&v.length<=254&&/^[^\s@<>\x00-\x1f\x7f]+@[^\s@<>\x00-\x1f\x7f]+\.[^\s@<>\x00-\x1f\x7f]+$/.test(v);
 const first=(e,s,...a)=>e.DB.prepare(s).bind(...a).first();
 const run=(e,s,...a)=>e.DB.prepare(s).bind(...a).run();
-export function senderReady(e){const provider=e.EMAIL_PROVIDER==='cloudflare'?e.EMAIL&&typeof e.EMAIL.send==='function':e.EMAIL_PROVIDER==='resend'&&e.SENDER_EMAIL==='onboarding@resend.dev'&&e.RESEND_ACCOUNT_VERIFIED==='true'&&e.RESEND_ACCOUNT_EMAIL===e.OWNER_EMAIL&&typeof e.RESEND_API_KEY==='string'&&/^re_[A-Za-z0-9_-]{16,200}$/.test(e.RESEND_API_KEY);return !!(e.POLICY_APPROVED==='true'&&e.EMAIL_ENABLED==='true'&&e.EMAIL_POLICY_APPROVED==='true'&&e.OWNER_EMAIL_VERIFIED==='true'&&e.SENDER_VERIFIED==='true'&&email(e.OWNER_EMAIL)&&email(e.SENDER_EMAIL)&&provider&&/^\d{1,3}$/.test(e.EMAIL_DAILY_CAP||'')&&Number(e.EMAIL_DAILY_CAP)>=1&&Number(e.EMAIL_DAILY_CAP)<=100);}
+// The shared sender remains account-only testing. A production sender requires
+// an explicitly verified owner-controlled domain; no domain or key is invented.
+function resendReady(e){if(typeof e.RESEND_API_KEY!=='string'||!/^re_[A-Za-z0-9_-]{16,200}$/.test(e.RESEND_API_KEY))return false;const mode=e.RESEND_SENDER_MODE||'account_test';if(mode==='account_test')return e.SENDER_EMAIL==='onboarding@resend.dev'&&e.RESEND_ACCOUNT_VERIFIED==='true'&&e.RESEND_ACCOUNT_EMAIL===e.OWNER_EMAIL;
+ const domain=e.RESEND_SENDER_DOMAIN;return mode==='verified_domain'&&e.RESEND_DOMAIN_VERIFIED==='true'&&typeof domain==='string'&&domain.length<=253&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)&&domain!=='resend.dev'&&!domain.endsWith('.resend.dev')&&email(e.SENDER_EMAIL)&&e.SENDER_EMAIL.split('@')[1].toLowerCase()===domain;
+}
+export function senderReady(e){const provider=e.EMAIL_PROVIDER==='cloudflare'?e.EMAIL&&typeof e.EMAIL.send==='function':e.EMAIL_PROVIDER==='resend'&&resendReady(e);return !!(e.POLICY_APPROVED==='true'&&e.EMAIL_ENABLED==='true'&&e.EMAIL_POLICY_APPROVED==='true'&&e.OWNER_EMAIL_VERIFIED==='true'&&e.SENDER_VERIFIED==='true'&&email(e.OWNER_EMAIL)&&email(e.SENDER_EMAIL)&&provider&&/^\d{1,3}$/.test(e.EMAIL_DAILY_CAP||'')&&Number(e.EMAIL_DAILY_CAP)>=1&&Number(e.EMAIL_DAILY_CAP)<=100);}
 // Resend's shared testing sender is restricted to the verified account email.
 // Keep this restriction in addition to the provider's check; never accept an API
 // URL, recipient, sender, key or idempotency key from the public contact payload.

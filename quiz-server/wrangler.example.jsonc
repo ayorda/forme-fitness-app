@@ -5,6 +5,8 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // Preserve owner-managed Production Variables, including the existing Resend key.
+  "keep_vars": true,
   "observability": {"enabled": false},
   "d1_databases": [{"binding":"DB", "database_name":"forme-quiz-private", "database_id":"REPLACE_WITH_OWNER_FREE_D1_ID", "migrations_dir":"migrations"}],
   "triggers": {"crons":["17 2 * * *","*/5 * * * *"]},
@@ -13,7 +15,8 @@
     "CONTACT_ENABLED":"false",
     "ANALYTICS_ENABLED":"false",
     "WEBHOOKS_ENABLED":"false",
-    // Resend testing mode needs only RESEND_API_KEY as a Worker secret.
+    // RESEND_API_KEY stays the existing Production Variable by owner instruction.
+    // Never put its value in this file, CLI output or frontend assets.
     // It may send ONLY to the verified Resend account email; no owned domain.
     // Native Cloudflare remains supported with a verified restricted EMAIL binding.
     "EMAIL_ENABLED":"false",
@@ -28,6 +31,11 @@
     "EMAIL_DOMAIN":"",
     "EMAIL_POLICY_APPROVED":"false",
     "EMAIL_PROVIDER":"resend",
+    // account_test is limited to the Resend account inbox; never a public launch approval.
+    // verified_domain needs a real owner-supplied verified domain/sender.
+    "RESEND_SENDER_MODE":"account_test",
+    "RESEND_SENDER_DOMAIN":"",
+    "RESEND_DOMAIN_VERIFIED":"false",
     "RESEND_ACCOUNT_EMAIL":"",
     "RESEND_ACCOUNT_VERIFIED":"false",
     "OWNER_EMAIL":"yordanovangel@web.de",

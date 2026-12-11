@@ -12,8 +12,8 @@ test('scripts have no inline eval event or remote-source exception',()=>{
  for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){assert.equal(match[2].trim(),'');const src=match[1].match(/src="([^"]+)"/);assert.ok(src);assert.match(src[1],/^[a-z0-9][a-z0-9./_-]*\.js(?:\?v=\d+)?$/i);assert.ok(!src[1].includes('..'));}
  assert.doesNotMatch(html,/\son[a-z]+\s*=/i);
 });
-test('production connections allow only the needed Firebase hosts and own origin',()=>{
- assert.deepEqual(policy().get('connect-src'),["'self'",'https://identitytoolkit.googleapis.com','https://securetoken.googleapis.com','https://firestore.googleapis.com']);
+test('production connections allow only Firebase, the fixed Quiz Worker and own origin',()=>{
+ assert.deepEqual(policy().get('connect-src'),["'self'",'https://identitytoolkit.googleapis.com','https://securetoken.googleapis.com','https://firestore.googleapis.com','https://forme-quiz.yordanovangel.workers.dev']);
  assert.doesNotMatch([...policy().values()].flat().join(' '),/localhost|127\.0\.0\.1|http:|\*/);
 });
 test('content injection cannot change the base submit forms or embed objects',()=>{

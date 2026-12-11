@@ -1,5 +1,38 @@
 # FORME Quiz — настройване при бюджет 0 €
 
+## Production статус и точни действия — 11.12.2026 / v0.19.3
+
+**Production end-to-end: BLOCKED, не е завършен.** Кодът вече съдържа точния съществуващ API endpoint `https://forme-quiz.yordanovangel.workers.dev` и само този допълнителен origin в production `connect-src`. `contactEnabled`, `retentionApproved`, analytics и server flags остават false. Празните legal/owner стойности не се заместват с измислени данни; познаването на URL не разрешава събиране.
+
+Read-only production проверката потвърди: Worker `forme-quiz`, `workers.dev` enabled, account subdomain `yordanovangel`, private D1 `forme-quiz-private`/`DB`, ledger `001.sql` + `002_notifications.sql`, 0 FK нарушения, 0 Leads/outbox/events и 0 активни owner grants. Няма SQL запис, повторена миграция, изтриване или нов ресурс. Съществуващият Resend key е наличен като **Production Variable (`plain_text`)** и остава такъв. Всички четири app secrets се запазват.
+
+Една нормална `OPTIONS /challenge` проверка на 11.12.2026 17:13:12 UTC върна **HTTP403/Cloudflare1010**, без CORS allow-origin; Ray ID **a6861e5c58246f46-DFW**. Това е отказ преди Worker обработчика от тази среда, не доказателство за отказ за всеки реален посетител или конкретна account rule. Няма User-Agent override, redirect, промяна на security rules или допълнителен retry. Account Rulesets read върна 403/10000, Access Apps read — 403/9999. Не е установено кое account-level правило причинява отказа; не се препоръчва произволно изключване на защита.
+
+| Къде | Точна настройка / действие | Потвърдено текущо състояние |
+| --- | --- | --- |
+| Firebase Console → Authentication → Users | Собствен активен потребител с verified email; копирай неговия User UID, без пароли/токени | Owner UID и легитимен Admin SDK достъп не са предоставени в работната среда |
+| Защитена operator среда, `quiz-server/owner-role.mjs` | `FORME_QUIZ_OWNER_UID`, изрично одобрен бъдещ `FORME_QUIZ_OWNER_UNTIL`, Admin ADC за проекта; official helper пази всички други claims | Няма owner credentials/UID; не се задава роля от Pro/localStorage или по предположение |
+| Същата private D1, таблица `grants` | Провереният UID, валидни `expires`, `min_iat`, `active=1`, съответстващи на подписаната claim | 0 активни grants; не се създава без проверен собственик |
+| Cloudflare → Workers & Pages → forme-quiz → Settings → Variables and Secrets | Реални `CONTROLLER_NAME`, `PRIVACY_CONTACT`, `RETENTION_TEXT`, `LEAD_DAYS`, `EVENT_DAYS`, `TOMBSTONE_DAYS` | Всички са празни; owner трябва да одобри стойностите и процеса |
+| `quiz-config.js` | Същите одобрени `controllerName`, `privacyContact`, BG/EN/DE `retentionText`; после `retentionApproved` | Празни/false; endpoint вече е зададен |
+| Resend Dashboard → Emails | Провери старото тестово писмо `01a2619a-cbd7-779f-8984-95dac347fb9b` и Inbox/Spam | API POST200; delivery/Inbox не са потвърдени. Sending-only key отказва logs с401; не се сменя и не се изпраща повторно |
+| Resend Dashboard → Domains / проверен sender | За публични клиентски известия е нужен реален owner-supplied verified sender domain, без покупка или платен план от агента | Няма потвърден такъв домейн. `onboarding@resend.dev` остава само account-only testing |
+| Worker Variables | `RESEND_SENDER_MODE=verified_domain`, `RESEND_SENDER_DOMAIN` = точния доказано потвърден домейн, `RESEND_DOMAIN_VERIFIED`, `SENDER_EMAIL` от него; съществуващият key трябва да има нужния sender scope | Няма измислен sender/domain или автоматична verification стойност. При несъвместим key scope това остава външен блокер; не се генерира нов ключ |
+| Worker Variables, след доказани условия | `OWNER_EMAIL_VERIFIED`, `SENDER_VERIFIED`, `EMAIL_POLICY_APPROVED`, `EMAIL_ENABLED`, `POLICY_APPROVED`, `CONTACT_ENABLED` и съответните frontend flags | Всички са false; не се превключват само защото кодът е публикуван |
+| Cloudflare → forme-quiz → Settings → Domains & Routes | `workers.dev` URL трябва да сочи този Worker | Вече е enabled и съвпада; не е нужен нов Worker или custom domain за API |
+| Легитимен браузър / Cloudflare owner диагностика | Провери достъпа без лични данни. Ако 1010 остава, предостави часа/Ray ID/URL на наличната за Free Cloudflare диагностика/Community; идентифицирай конкретната причина преди промяна | Не е доказан достъпен публичен application response от тази среда |
+
+**Предложение за owner преглед, не одобрена политика:** Lead/отговори до 90 дни; measurement events до 30 дни само при отделно opt-in; deletion tombstones до 30 дни; обработка на корекция/износ/изтриване и email/backup копия. Реалният Free D1 restore window, owner mailbox retention, Resend 30-day content retention, deletion replay след restore и защитен vault/restore на съществуващите app keys трябва да са изрично одобрени. Анонимното измерване и известия не се включват с контактното съгласие. Не се обещава незабавно изтриване на всички платформени backups или zero storage при Resend Free.
+
+Backend JWK и Calendly fetch използват `redirect:manual` и отказват всички non-2xx, преди обработване на данни. Това отстранява доказаното ограничение на Workers compatibility `2026-12-01`; не променя подписи, claims, issuer/audience/expiry, grants или Firebase SDK. `account.access()` вече подновява Firebase token; visitor `/leads` не изисква Firebase вход. Няма промяна на глобалните Auth/Firestore/sync механизми.
+
+Wrangler примерът има `keep_vars:true`, за да не премахне неописания в Git съществуващ Production Variable. **Никога не добавяй стойността на key в `vars`, JSON, shell аргументи или output.** Преди deploy замести останалите template defaults с действително одобрената конфигурация; `keep_vars` не отменя изрично зададени `vars`. Автоматичният operator upload пази `plain_text`/`secret_text` bindings, сравнява key само в RAM и отказва при паралелна промяна на изходния код.
+
+До изпълняване на горното е разрешен изолиран browser → реален HTTP → Worker изходен код в Node → RAM SQLite → HTTP Resend stand-in тест. Той използва истинските form/adapter/validator/encryption/outbox/idempotency части и непроменения production CSP; реалният Worker hostname е локално intercept-нат. **Това не е production Cloudflare/D1/Resend тест.** Нов реален Lead или имейл не се създават. Пълният критерий остава непокрит до разрешен и доказан реален запис и email acceptance/delivery.
+
+
+## Исторически deploy checkpoint — 09.12.2026
+
 Публичният Quiz работи локално и офлайн. Онлайн контакти, analytics, owner данни и Calendly са **изключени** в `quiz-config.js`. На 09.12.2026 реалният backend е внедрен в съществуващия Cloudflare Worker, с изключено събиране и изпращане. Frontend още не е свързан към него; owner и email настройките остават незавършени. Не са активирани billing, Firebase Blaze, Functions, платени планове или нови Firebase правила.
 
 **Addendum 1.1 / v0.19.1:** контакт екран след Q7, Instagram или имейл без задължително име, notice `quiz-contact-2`, private notification outbox и изключен email sender. Миграциите **001 и 002** вече са приложени в съществуващата D1; не се изпълняват сляпо повторно. Новият server-only Resend адаптер допуска тестов sender без собствен домейн само към потвърдения account email. [Известия, Free условия и точни owner стъпки](./QUIZ-NOTIFICATIONS.md).

@@ -1,5 +1,20 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+## v0.19.3 — програмно API/authorization/email свързване, 11.12.2026
+
+Четири ограничени етапа: production/кодова диагностика → програмни поправки → тестове → main/deploy/public. **Пълният production критерий App → Worker → D1 write → Resend → inbox е BLOCKED, не е завършен.**
+
+Потвърдени с management API са правилният existing Worker/subdomain/DB binding, `workers.dev:enabled`, точните7активни модула и D1 production schema/ledger001+002. SELECT-only проверки: 0Leads/outbox/events/активни owner grants, 0FK нарушения, `rows_written=0`. Няма повторно изпълнена миграция/DDL/изтриване. `CONTROLLER_NAME`, `PRIVACY_CONTACT`, `RETENTION_TEXT`, всички три retention дни са празни; policy/contact/email/verification flags саfalse. Firebase owner UID/expiry/Admin credentials отсъстват в работната среда. Новите въпроси към собственика не са одобрение и липсата на отговор не включва нищо.
+
+Един изрично поискан preflight `OPTIONS /challenge` върна403/1010 на17:13:12UTC, Ray a6861e5c58246f46-DFW; няма ACAO/Worker JSON. Account Rulesets read403/10000 и Access Apps read403/9999 не идентифицират конкретна account rule. Отказът не се заобикаля с нов UA, redirect, proxy или промяна на защити; няма нов retry, production Lead или истински email. Старото Resend POST200 остава acceptance, не delivery/Inbox доказателство.
+
+Поправени са всички установени програмни предпоставки: публичният `apiBase` е точният existing Worker; CSP добавя единствено неговия HTTPS origin; off/legal gates оставатfalse. JWK/Calendly fetch вече използват Workers-compatible manual mode с отказ/cancel на non-2xx; RSA подписи/issuer/audience/time/role/grant проверки и official Auth singleton са запазени. Wrangler `keep_vars:true` защитава съществуващата key Variable. Resend adapter добавя изричен verified-domain sender режим до запазения account-only testing режим; shared test domain не може да се представи като verified-domain sender. Няма купен/измислен домейн, нов key/Worker/secret rotation, wildcard/remote script/eval exception или промяна на тренировки/хранене/модели/media/Auth SDK/sync.
+
+Осем допълнителни Node теста дават1150: configured endpoint+OFF guards; keep_vars/no committed key; действителни RSA signatures със Worker-mode fetch; JWK3xxcancel/no-follow; signed Calendly provider verification;3xx no credential forwarding/no false booking; verified-domain same adapter/durable ACK/idempotency и неправилни/непотвърдени sender режими. Старите assertions са запазени, освен точната CSP allowlist и version/cache очаквания. 51 syntax checks са запазени.
+
+Съществуващият36-case HTTP browser fixture вече използва **непроменения production CSP** и реалния Worker hostname, локално routed към неизменния origin/validator/data path в Node; няма production Cloudflare request. Доказва UI→HTTP→RAM SQLite→същия outbox/Resend adapter→HTTP stand-in, включително ID replay/duplicate refusal/flags/failed provider/CORS/timeout, не real SMTP/D1 write. Старите12contact+7integration,72protectedDOM и PWA0192→0193 с15архивни ключа/summary/tab/offlineSkip са запазени. Exactly7/105question surfaces, engine/resources и contact schema са непроменени. Точните оставащи owner задачи са в [QUIZ-SETUP.md](./QUIZ-SETUP.md); общ срок за live активация няма до външните потвърждения.
+
+
 ## v0.19.2 — Submit Contact Details, 11.12.2026
 
 Обхватът е четири стъпки: реално мобилно възпроизвеждане → изолирана UI/adapter поправка → безопасно HTTP/браузърно приемане → main/CI/Pages/public. Това не е разрешение за публично събиране и не приключва live Quiz приемането.

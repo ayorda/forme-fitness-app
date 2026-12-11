@@ -1,7 +1,7 @@
 """Native Quiz form -> real HTTP -> unchanged Worker handler -> RAM SQLite/outbox.
 Only the provider is an HTTP stand-in. No production Cloudflare/D1/key/email.
-The virtual production origin preserves the real Origin check; CSP adds ONLY
-quiz.example.test in an isolated HTML response, never in the shipped policy.
+The production page origin and fixed Worker hostname are routed locally.
+The shipped CSP is used unchanged; no request reaches production Cloudflare.
 """
 from pathlib import Path
 from urllib.parse import urlparse,unquote
@@ -32,10 +32,10 @@ def setup(browser,language='en',theme='dark',width=390,mode='slow'):
    path=unquote(u.path.removeprefix('/forme-fitness-app/')) or 'index.html';file=(P/path).resolve()
    assert file.is_relative_to(P) and file.is_file(),path
    if path=='index.html':
-    html=file.read_text().replace("connect-src 'self'", "connect-src 'self' https://quiz.example.test")
+    html=file.read_text()
     request_route.fulfill(status=200,content_type='text/html',body=html)
    else:request_route.fulfill(path=file)
-  elif u.hostname=='quiz.example.test':
+  elif u.hostname=='forme-quiz.yordanovangel.workers.dev':
    assert u.path in ['/challenge','/leads'];headers={k:v for k,v in req.all_headers().items() if k not in ['host','connection','content-length','transfer-encoding']}
    call=Request(bridge+u.path,data=req.post_data_buffer,headers=headers,method=req.method)
    try:response=urlopen(call,timeout=10)
@@ -46,7 +46,7 @@ def setup(browser,language='en',theme='dark',width=390,mode='slow'):
     if mode!='timeout':raise
   else:R['unexpectedExternal'].append(req.url);request_route.abort()
  ctx.route('**/*',route)
- if mode!='unconfigured':page.add_init_script("""(()=>{let config;Object.defineProperty(window,'FORME_QUIZ_CONFIG',{get:()=>config,set:c=>config=Object.freeze({...c,apiBase:'https://quiz.example.test',contactEnabled:true,controllerName:'Isolated QA owner',privacyContact:'privacy@example.test',retentionApproved:true,retentionText:{bg:'Isolated synthetic retention notice, not production approval.',en:'Isolated synthetic retention notice, not production approval.',de:'Isolated synthetic retention notice, not production approval.'}})});document.addEventListener('securitypolicyviolation',e=>(window.submitCsp??=[]).push(e.violatedDirective));})();""")
+ if mode!='unconfigured':page.add_init_script("""(()=>{let config;Object.defineProperty(window,'FORME_QUIZ_CONFIG',{get:()=>config,set:c=>config=Object.freeze({...c,apiBase:'https://forme-quiz.yordanovangel.workers.dev',contactEnabled:true,controllerName:'Isolated QA owner',privacyContact:'privacy@example.test',retentionApproved:true,retentionText:{bg:'Isolated synthetic retention notice, not production approval.',en:'Isolated synthetic retention notice, not production approval.',de:'Isolated synthetic retention notice, not production approval.'}})});document.addEventListener('securitypolicyviolation',e=>(window.submitCsp??=[]).push(e.violatedDirective));})();""")
  if mode=='unconfigured':page.add_init_script("document.addEventListener('securitypolicyviolation',e=>(window.submitCsp??=[]).push(e.violatedDirective))")
  if mode=='timeout':page.add_init_script("(()=>{let p;Object.defineProperty(window,'FORME_QUIZ_PLATFORM',{get:()=>p,set:v=>p=Object.freeze({...v,create:(c,a)=>v.create(c,a,{timeoutMs:100})})});})();")
  page.add_init_script("localStorage.setItem('forme-language',%s);localStorage.setItem('forme-theme',JSON.stringify(%s));"%(json.dumps(language),json.dumps(theme)))
