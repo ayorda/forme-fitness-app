@@ -112,9 +112,17 @@ try:
      page.locator('#qz-contact-form button[type=submit]:not([disabled])').wait_for();assert page.locator('#qz-contact-status').inner_text();assert not page.locator('#qz-contact-success').count();state=control('state');assert not state['leads'] and not state['providerRequests'];assert page.locator('[name=email]').input_value()=='form-qa@example.test';page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
     finish_case(ctx,page,dict(language=language,width=390,mode=mode,httpRequests=len(state['requests']),leads=len(state['leads']),providerCalls=len(state['providerRequests']),httpStatuses=[{'path':r['path'],'method':r['method'],'status':r['status']} for r in state['requests']]))
   for language in ['bg','en','de']:
-   ctx,page=setup(browser,language,mode='unconfigured');f=fill(page);assert f.locator('button[type=submit]').is_disabled();f.locator('button[type=submit]').scroll_into_view_if_needed();note=page.locator('#qz-submit-unavailable');assert note.is_visible();assert len(note.inner_text())>40
-   assert f.locator('button[type=submit]').get_attribute('aria-describedby')=='qz-submit-unavailable';state=control('state');assert not state['requests'] and not state['leads'] and not state['providerRequests']
-   page.screenshot(path=str(OUT.parent/f'submit-unavailable-{language}.png'),full_page=False);page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();finish_case(ctx,page,dict(language=language,width=390,mode='unconfigured',disabledReasonVisible=True,noNetworkRequest=True,freeResult=True))
+   for width in [390,1280]:
+    ctx,page=setup(browser,language,width=width,mode='unconfigured');f=fill(page);assert f.locator('button[type=submit]').is_disabled();f.locator('button[type=submit]').scroll_into_view_if_needed();note=page.locator('#qz-submit-unavailable');assert note.is_visible();assert len(note.inner_text())>40
+    assert f.locator('button[type=submit]').get_attribute('aria-describedby')=='qz-submit-unavailable';state=control('state');assert not state['requests'] and not state['leads'] and not state['providerRequests']
+    page.screenshot(path=str(OUT.parent/f'submit-unavailable-{language}-{width}.png'),full_page=False);page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
+    if width<=780:
+     page.locator('#mobile-nav [data-page="more"]').click();page.locator('#app .more-item[data-page="privacy"]').click()
+    else:page.locator('footer [data-page="privacy"]').click()
+    panel=page.locator('.qz-privacy');panel.wait_for();copy=panel.inner_text()
+    assert 'Angel Yordanov' in copy and 'yordanovangel@web.de' in copy and '90' in copy and copy.count('30')>=2 and '24' in copy
+    assert {'bg':'Избрани настройки','en':'Selected settings','de':'Gewählte Einstellungen'}[language] in copy and 'privacy.selected' not in copy
+    assert not control('state')['requests'];finish_case(ctx,page,dict(language=language,width=width,mode='unconfigured',disabledReasonVisible=True,noNetworkRequest=True,freeResult=True,selectedDraftPolicyVisible=True))
   browser.close()
  assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['unexpectedExternal'],R['unexpectedExternal']
 finally:

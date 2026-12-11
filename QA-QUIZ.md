@@ -1,5 +1,16 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+## v0.19.4 — избрана политика и проверка на изтриването
+
+Собственикът предостави Angel Yordanov / публичния privacy контакт / 90/30/30 дни. В Worker стойностите са записани и прочетени обратно като чернова; `CONTACT_ENABLED=false` и `POLICY_APPROVED=false` предотвратяват случайна активация. `OWNER_EMAIL_VERIFIED=true`, съществуващият Production Variable key/4 secrets/DB/несвързани настройки са запазени. Frontend показва избрания controller/контакт/срокове, дневния cleanup прозорец и D1 Free 7-дневните възстановими копия на BG/EN/DE, включително в OFF режим. Public contact/retention approval остават false.
+
+Добавени са шест Node проверки: избраната публична чернова не включва collection; 90-дневният cutoff пази актуалния запис и прави минимален 30-дневен marker; cascade изтрива audit/bookings/notification payload; 30-дневните събития чистят anonymous outbox и пазят неизтекли markers; policy OFF не започва SQL write; SQL batch отказ връща contact/outbox/marker атомно и допуска чист retry. Останалите assertions са запазени. Единственото съобразяване с новото изрично публично privacy email поле е точен allow за него; същият адрес остава забранен във всички други frontend позиции и provider secrets/recipient параметри остават server-only. Всички седем въпроса/105 повърхности и engine/resources са неизменни.
+
+39 HTTP browser случая (старите36 и три нови desktop проверки на OFF политиката) запазват всички проверки за форма/CORS/реални SQL транзакции/stand-in provider; шестте OFF случая допълнително проверяват избраната политика през native Privacy navigation на BG/EN/DE. Това е Node/RAM SQLite/HTTP заместител на Resend, не Cloudflare production runtime/SMTP. Тестовете за server purge не доказват реален Cloudflare cron или безопасен Time Travel restore. [Прегледът](./QUIZ-PRIVACY-REVIEW.md) маркира backup/mailbox/vault и реалния owner Admin/grant като оставащи условия.
+
+Двата плъгина са свързани; actual Resend getEmail потвърди **delivered** за стария отделен статичен тест. Не е изпращан повторно, не е нов Quiz submission. Няма production D1 contact/write, Firebase profile/claim/grant промяна или платена услуга. Предишният public 1010 не е повторен. Главният production критерий остава BLOCKED.
+
+
 ## v0.19.3 — програмно API/authorization/email свързване, 11.12.2026
 
 Четири ограничени етапа: production/кодова диагностика → програмни поправки → тестове → main/deploy/public. **Пълният production критерий App → Worker → D1 write → Resend → inbox е BLOCKED, не е завършен.**

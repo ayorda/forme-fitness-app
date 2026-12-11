@@ -1,5 +1,18 @@
 # FORME Quiz — настройване при бюджет 0 €
 
+## Актуална чернова — 11.12.2026 / v0.19.4
+
+Собственикът предостави **Angel Yordanov**, публичния privacy контакт и **90/30/30 дни**. Стойностите са записани и прочетени обратно в съществуващия Worker като чернова; frontend ги показва на BG/EN/DE. `CONTACT_ENABLED=false`, `POLICY_APPROVED=false`, `contactEnabled:false` и `retentionApproved:false` пазят изключеното изпращане, докато реалният owner достъп и backup/mailbox/vault процесът са непроверени. Двата server флага бяха поставени в този режим изрично при подготовката, за да не активира попълването на липсващите стойности публично събиране. `OWNER_EMAIL_VERIFIED=true` и всички несвързани bindings са запазени.
+
+Това е технически приложена **чернова на стойностите**, не активен автоматичен purge или правно одобрение. SQL проверките на 90/30/30, cascade, rollback/retry и policy OFF са успешни в RAM SQLite. Реални D1 контакти/SQL writes/имейли не са създавани. [Прегледът](./QUIZ-PRIVACY-REVIEW.md) описва ежедневния cleanup прозорец, винаги включения 7-дневен D1 Free Time Travel и оставащия външен deletion log/restore процес.
+
+Owner UID вече е предоставен и е в защитената операторска подготовка. **Не го искайте повторно и не го публикувайте в frontend.** Остават легитимен Firebase Admin/ADC достъп за `getUser`, проверка на активен verified account и очаквания owner email, одобрен срок на ролята, после същият helper за claim и съответният private D1 grant. Cloudflare/Resend връзките не дават Firebase Admin права. Проверени са липсата на GCP identity/ADC/CLI/SDK в текущата среда и официалният keyless вариант; следвай [точните Cloud Shell/ADC инструкции](./QUIZ-OWNER-ADC.md). Не се избира първият регистриран потребител и не се маха изискването за подписана claim.
+
+Плъгините Cloudflare и Resend вече са действително свързани. Resend потвърди **delivered** за стария статичен test ID `01a2619a-cbd7-779f-8984-95dac347fb9b`; той не се изпраща повторно. Няма собствен домейн по изричен owner отговор. **На този етап не се изисква покупка:** `onboarding@resend.dev` остава само за разрешено тестване към потвърдената собствена поща. Public email остава OFF и ограниченията на Resend се запазват. Това не е доказан Quiz production flow.
+
+При следваща активация проверете текущите стойности, не прилагайте стар template или helper с предположение, че всички флагове са OFF. `RESEND_API_KEY` остава съществуващата Production Variable (`plain_text`); стойността не се печата, логва или записва. Account/domain verification и email flags не стават true само защото старото писмо е доставено. Предишният 1010 не е повторно пробван или заобикалян в тази задача. Пълният production критерий остава BLOCKED.
+
+
 ## Production статус и точни действия — 11.12.2026 / v0.19.3
 
 **Production end-to-end: BLOCKED, не е завършен.** Кодът вече съдържа точния съществуващ API endpoint `https://forme-quiz.yordanovangel.workers.dev` и само този допълнителен origin в production `connect-src`. `contactEnabled`, `retentionApproved`, analytics и server flags остават false. Празните legal/owner стойности не се заместват с измислени данни; познаването на URL не разрешава събиране.

@@ -1,5 +1,14 @@
 # FORME Quiz Addendum 1.1 — контакти и известия
 
+## Актуално — избрани срокове и разрешен testing, v0.19.4
+
+Resend вече е свързан чрез плъгина и старият отделен тест `01a2619a-cbd7-779f-8984-95dac347fb9b` има provider статус **delivered**. Това потвърждава доставката на това писмо; няма нов имейл и няма доказан Quiz → D1 → notification production тест. Worker key остава същата Production `plain_text` Variable с непроменена стойност и права. Плъгинът използва отделната си разрешена връзка за четенето; не е разширяван Worker key.
+
+Собственикът няма закупен домейн и изрично избра засега **само testing** с `onboarding@resend.dev` към потвърдената си собствена поща. Няма покупка, нов sender/key или публично включване, което нарушава Resend ограниченията. Provider usage показва 100/day, 3000/month, 1 старо писмо общо и 0 домейна. Избраната политика е 90 дни за заявки, 30 за measurement и 30 за deletion markers; controller/notice са записани като неактивна чернова. `POLICY_APPROVED`/`CONTACT_ENABLED` и email flags остават false по време на проверката.
+
+В D1 cleanup изтрива свързаните outbox rows чрез FK cascade. Това не изтрива писмото от mailbox или provider history. Възстановен стар outbox не трябва да се dispatch-ва автоматично: нужни са външен deletion/revocation log и сверка преди отваряне след restore. [Точни граници и преглед](./QUIZ-PRIVACY-REVIEW.md). Предходните раздели описват по-ранните статуси и механизмите; current delivery статусът е този по-горе.
+
+
 ## Актуална sender/activation граница — 11.12.2026
 
 Реалният endpoint и CSP са подготвени, но публичното събиране и изпращане остават OFF; [точните настройки и owner действия](./QUIZ-SETUP.md) са описани с текущи стойности. D1 read-only: миграции001/002, 0 активни owner grants/Leads/outbox, без запис/изтриване. Публичен preflight от тази среда е403/Cloudflare1010; конкретна account rule не е установена с наличните ограничени права. Не е извършен нов production Quiz submission или истински email send.

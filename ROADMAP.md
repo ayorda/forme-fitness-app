@@ -1,4 +1,6 @@
-# FORME — план и напредък v0.19.3
+# FORME — план и напредък v0.19.4
+
+**Quiz v0.19.4:** собственикът избра Angel Yordanov / публичния privacy контакт / 90/30/30 дни. Конфигурацията е записана като чернова, BG/EN/DE информацията е видима и SQL cleanup е проверен изолирано. Public contact/policy/email остават OFF; Firebase owner Admin/grant, backup/mailbox/vault процесът и реалното приемане остават BLOCKED/NEEDS REVIEW. Това не добавя завършена основна продуктова задача. [Преглед](./QUIZ-PRIVACY-REVIEW.md).
 
 **11.12.2026 — Quiz API/backend подготовка:** точният Worker endpoint/CSP са свързани, JWK/Calendly fetch съвместимостта е поправена без промяна на Auth claims, запазването на server Variables е подсигурено и е подготвен verified-domain Resend sender. Production D1 е проверена само с четене: миграции 001/002, 0 FK нарушения, 0 активни owner grants. Live Quiz → Worker → D1 → Resend остава BLOCKED до owner/политика/sender и легитимен публичен достъп; 403/1010 от тази среда не се заобикаля. Програмните проверки не са production приемане. [Настройване](./QUIZ-SETUP.md). 13/20 основи + 7 задачи/общо приемане и паузата на видеата са непроменени.
 

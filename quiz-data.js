@@ -605,6 +605,16 @@ const ROWS={
   "Online requests and quiz measurement are currently disabled. We do not send answers or contact details. Calendly is pending setup.",
   "Online-Anfragen und Quiz-Messung sind derzeit deaktiviert. Antworten oder Kontaktdaten werden nicht gesendet. Calendly wartet auf die Einrichtung."
  ],
+ "privacy.selected": [
+  "Избрани настройки за бъдещи онлайн заявки. Изпращането в момента е изключено.",
+  "Selected settings for future online requests. Submission is currently disabled.",
+  "Gewählte Einstellungen für künftige Online-Anfragen. Die Übermittlung ist derzeit deaktiviert."
+ ],
+ "privacy.backups": [
+  "D1 Free запазва възстановими състояния за 7 дни; приложното изтриване не ги премахва незабавно. Възстановяването изисква повторно прилагане на изтриванията. Копията в пощата и при имейл доставчика се управляват отделно.",
+  "D1 Free retains recoverable states for 7 days; application deletion does not remove them immediately. Restoring requires reapplying deletions. Mailbox and email-provider copies are handled separately.",
+  "D1 Free bewahrt wiederherstellbare Zustände 7 Tage auf; die Löschung in der App entfernt sie nicht sofort. Nach einer Wiederherstellung müssen Löschungen erneut angewendet werden. Postfach- und E-Mail-Anbieterkopien werden gesondert behandelt."
+ ],
  "privacy.clear": [
   "Изчисти данните от Quiz на това устройство",
   "Clear quiz data on this device",
