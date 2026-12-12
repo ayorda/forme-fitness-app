@@ -51,18 +51,18 @@ try:
     f.locator('[name=email]').fill('other@example.test');submit.click();assert f.locator('[name=email]').get_attribute('aria-invalid')=='true'
     f.locator('[name=email]').fill('yordanovangel@web.de');f.locator('[name=consent]').uncheck();submit.click();assert f.locator('[name=consent]').get_attribute('aria-invalid')=='true'
     f.locator('[name=consent]').check();f.locator('[name=adult]').uncheck();submit.click();assert f.locator('[name=adult]').get_attribute('aria-invalid')=='true'
-    f.locator('[name=adult]').check();submit.click();page.locator('#qz-contact-success').wait_for();page.locator('[data-qz-owner=status]').click();page.wait_for_function("() => document.querySelector('.qz-owner-test').textContent.includes('sent')")
+    f.locator('[name=adult]').check();submit.click();page.locator('#qz-contact-success').wait_for();page.locator('[data-qz-owner=status]').click();page.wait_for_function("() => document.querySelector('.qz-owner-test')?.textContent?.includes('sent')")
     s=control('state');assert len(s['runs'])==1 and len(s['sends'])==1 and s['publicLeads']==0 and s['publicGrants']==0;assert s['outbox'][0]['status']=='sent';assert len([r for r in s['requests'] if r['path']=='/owner-test/submit'])==1
     finish(ctx,page,{'language':language,'width':width,'mode':'success','validationChecks':5,'httpSubmit':200,'isolatedProviderCalls':1})
   for mode in ['server_failure','provider_failure']:
    ctx,page=setup(browser,'en',390,mode);f=fill(page);f.locator('[type=submit]').click()
    if mode=='server_failure':page.wait_for_function("() => !document.querySelector('#qz-contact-form [type=submit]').disabled");assert page.locator('#qz-contact-success').count()==0;assert not control('state')['runs']
-   else:page.locator('#qz-contact-success').wait_for();s=control('state');assert len(s['runs'])==1 and s['outbox'][0]['status']=='permanent_failure';page.locator('[data-qz-owner=status]').click();page.wait_for_function("() => document.querySelector('.qz-owner-test').textContent.includes('permanent_failure')")
+   else:page.locator('#qz-contact-success').wait_for();s=control('state');assert len(s['runs'])==1 and s['outbox'][0]['status']=='permanent_failure';page.locator('[data-qz-owner=status]').click();page.wait_for_function("() => document.querySelector('.qz-owner-test')?.textContent?.includes('permanent_failure')")
    finish(ctx,page,{'mode':mode,'width':390})
   ctx,page=setup(browser,'en',390);fill(page);page.evaluate('window.ownerFixtureSignOut()');assert page.locator('#qz-contact-form [type=submit]').is_disabled();finish(ctx,page,{'mode':'signout','width':390})
   # A live grant must restore on reload without repeating verification or granting rights.
-  ctx,page=setup(browser,'en',390);fill(page);page.reload(wait_until='domcontentloaded')
-  page.wait_for_function("()=>document.querySelector('.qz-owner-test').textContent.includes('Test access is active')")
+  ctx,page=setup(browser,'en',390);fill(page);page.reload(wait_until='domcontentloaded');page.locator('.qz-owner-test').wait_for()
+  page.wait_for_function("()=>document.querySelector('.qz-owner-test')?.textContent?.includes('Test access is active')")
   f=fill(page);assert f.locator('[type=submit]').is_enabled();assert page.locator('#qz-submit-unavailable').count()==0
   f.locator('[type=submit]').click();page.locator('#qz-contact-success').wait_for();state=control('state');assert len(state['runs'])==1 and len(state['sends'])==1
   finish(ctx,page,{'mode':'existing-grant-reload','width':390})
@@ -73,7 +73,7 @@ try:
   for n in range(7):page.locator('[data-qz-option="'+str(2 if n==0 else 0)+'"]').check();page.locator('[data-qz-action=next]').click()
   f=fill(page);assert f.locator('[type=submit]').is_disabled();assert page.locator('#qz-submit-unavailable').is_visible()
   saved=page.evaluate("localStorage.getItem('forme-quiz-result-v1')")
-  page.locator('[data-qz-action=owner-test]').click();page.wait_for_function("()=>document.querySelector('.qz-owner-test').textContent.includes('Test access is active')")
+  page.locator('[data-qz-action=owner-test]').click();page.wait_for_function("()=>document.querySelector('.qz-owner-test')?.textContent?.includes('Test access is active')")
   f=page.locator('#qz-contact-form');assert f.get_attribute('data-contact-mode')=='owner-test';assert f.locator('[type=submit]').is_enabled();assert page.locator('#qz-submit-unavailable').count()==0
   assert f.locator('[name=email]').input_value()=='yordanovangel@web.de' and f.locator('[name=consent]').is_checked() and f.locator('[name=adult]').is_checked()
   assert page.evaluate("localStorage.getItem('forme-quiz-result-v1')")==saved
