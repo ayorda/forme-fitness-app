@@ -16,6 +16,7 @@ def control(path,body=None):
  with urlopen(Request(bridge+'/fixture/'+path,data=json.dumps(body).encode() if body else None,headers={'Content-Type':'application/json'}),timeout=15) as r:return json.load(r)
 def setup(browser,language,width,mode='success',whole_account=False):
  token=control('reset',{'mode':mode})['token'];ctx=browser.new_context(viewport={'width':width,'height':844},service_workers='block');page=ctx.new_page()
+ lost_ack=mode=='lost_ack';lost_once=[False]
  def route(rr):
   req=rr.request;u=urlparse(req.url)
   if u.hostname=='ayorda.github.io':
@@ -25,6 +26,8 @@ def setup(browser,language,width,mode='success',whole_account=False):
    call=Request(bridge+u.path,data=req.post_data_buffer,headers=headers,method=req.method)
    try:r=urlopen(call,timeout=15)
    except HTTPError as e:r=e
+   if lost_ack and u.path=='/owner-test/submit' and req.method=='POST' and not lost_once[0]:
+    lost_once[0]=True;r.read();rr.abort('failed');return
    rr.fulfill(status=r.status,headers={k:v for k,v in r.headers.items() if k.lower() not in ['content-length','connection','transfer-encoding']},body=r.read())
   else:raise AssertionError('Unexpected external request: '+u.hostname)
  ctx.route('**/*',route)
@@ -59,6 +62,17 @@ try:
    if mode=='server_failure':page.wait_for_function("() => !document.querySelector('#qz-contact-form [type=submit]').disabled");assert page.locator('#qz-contact-success').count()==0;assert not control('state')['runs']
    else:page.locator('#qz-contact-success').wait_for();s=control('state');assert len(s['runs'])==1 and s['outbox'][0]['status']=='permanent_failure';page.locator('[data-qz-owner=status]').click();page.wait_for_function("() => document.querySelector('.qz-owner-test')?.textContent?.includes('permanent_failure')")
    finish(ctx,page,{'mode':mode,'width':390})
+  # A committed D1 write with a lost HTTP acknowledgment must reconcile by
+  # protected status. It must not issue another Submit or provider send.
+  ctx,page=setup(browser,'en',390,'lost_ack');f=fill(page);f.locator('[type=submit]').click()
+  page.locator('#qz-contact-success').wait_for();state=control('state')
+  assert len(state['runs'])==1 and len(state['sends'])==1
+  assert len([r for r in state['requests'] if r['path']=='/owner-test/submit'])==1
+  # Simulate the old released UI leaving an unconfirmed draft after the save.
+  page.evaluate("""() => {const k=Object.keys(sessionStorage).find(x=>x.startsWith('forme-quiz-owner-session-v1:')),a=JSON.parse(sessionStorage.getItem(k));if(!a)throw Error('Missing local Owner draft');a.submitted=false;a.view='contact';sessionStorage.setItem(k,JSON.stringify(a));}""")
+  page.reload(wait_until='domcontentloaded');page.locator('#qz-contact-success').wait_for()
+  state=control('state');assert len(state['runs'])==1 and len(state['sends'])==1
+  finish(ctx,page,{'mode':'lost-ack-reconciled','width':390})
   ctx,page=setup(browser,'en',390);fill(page);page.evaluate('window.ownerFixtureSignOut()');assert page.locator('#qz-contact-form [type=submit]').is_disabled();finish(ctx,page,{'mode':'signout','width':390})
   # A live grant must restore on reload without repeating verification or granting rights.
   ctx,page=setup(browser,'en',390);fill(page);page.reload(wait_until='domcontentloaded');page.locator('.qz-owner-test').wait_for()

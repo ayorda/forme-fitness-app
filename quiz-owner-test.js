@@ -20,7 +20,9 @@ function create(ctx,config){if(new URLSearchParams(root.location.search).get('ow
  async function refresh(quiet=false){if(busy)return;const epoch=generation;busy=true;failed=false;redraw();try{const data=await request('status');if(epoch!==generation)return;state=data;verified=true;}catch{if(epoch===generation){state=null;failed=!quiet;}}finally{if(epoch===generation){busy=false;redraw();}}}
  root.document.addEventListener('click',async event=>{const node=event.target.closest?.('[data-qz-owner]');if(!node||busy)return;event.preventDefault();if(node.dataset.qzOwner==='status'){await refresh();return;}const epoch=generation;busy=true;failed=false;redraw();try{await request('verify');if(epoch!==generation)return;verified=true;state=null;}catch{if(epoch===generation){failed=true;state=null;}}finally{if(epoch===generation){busy=false;redraw();}}});
  if(identity()?.emailVerified)root.setTimeout(()=>void refresh(true),0);root.addEventListener('pageshow',event=>{if(event.persisted&&identity()?.emailVerified)void refresh(true);});
- return Object.freeze({ready,panel,refresh,unavailable:t.unavailable,runId:()=>state?.runId||'',validContact:c=>c.email===identity()?.email&&c.instagram===''&&c.method==='email',submit:payload=>{if(!ready())throw Error('disabled');return request('submit',{payload,website:'',testNotice:'quiz-owner-test-1'});},accepted:t.accepted});
+ const savedReceiptFor=runId=>state?.runId===runId&&state.notification?.status?'owner-test:'+runId:'';
+ async function confirmSaved(runId){try{const data=await request('status');state=data;verified=true;return savedReceiptFor(runId);}catch{return '';}finally{redraw();}}
+ return Object.freeze({ready,panel,refresh,confirmSaved,savedReceiptFor,unavailable:t.unavailable,runId:()=>state?.runId||'',validContact:c=>c.email===identity()?.email&&c.instagram===''&&c.method==='email',submit:payload=>{if(!ready())throw Error('disabled');return request('submit',{payload,website:'',testNotice:'quiz-owner-test-1'});},accepted:t.accepted});
 }
 root.FORME_QUIZ_OWNER_TEST=Object.freeze({create,label:language=>(copy[language]||copy.en).activate});
 })(typeof window==='undefined'?globalThis:window);
