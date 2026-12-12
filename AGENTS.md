@@ -20,6 +20,12 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
+## Current scope checkpoint — v0.19.5 / protected Owner test, not public launch
+
+- Owner explicitly requests protected real Quiz testing while public policy remains unaccepted. New query-selected Owner panel/three server-only paths require fresh signed Firebase identity pinned to the private supplied UID and verified exact inbox, then an operator-activated one-hour D1 test grant. No automatic grant/custom claim/Dashboard privilege. Existing public policy and admin claim/grant checks preserved. See QUIZ-OWNER-TEST.md; never publish the private UID/token/key.
+- Migration003 adds only four owner_test_* tables. One encrypted Quiz/run and outbox, same existing Resend adapter/pinned shared test sender/own inbox, stable ID/atomic ACK/lease/max3 explicit-refusal retries/unknown acceptance never blindly resent. Test cleanup24h plus scheduling lag; D1 recoverable7days/provider30days/mailbox separate; notice before explicit contact+18+. No public events/normal Quiz summary overwrite.
+- Public flags remain OFF until actual operational acceptance. The old static Delivered email is not this Quiz test; do not resend it. Production success requires real browser Submit, D1 row and actual new Resend message/status. Preserve existing key Production plain_text type/value, four app secrets, DB and crons. app.js/styles.css/Auth/rules/sync/media/questions/engine/resources and RRPR51 unchanged.
+
 ## Current scope checkpoint — v0.19.4 / selected Quiz policy, not production activation
 
 - Owner supplied publiccontroller Angel Yordanov/privacyemail and90/30/30days, privateownerUID and NOowneddomain; only onboarding@resend.dev -> ownverifiedmail testing, no purchase. UID lives ONLY in protectedoperator owner-input, notfrontend/repo. CF+Resend plugins nowauthenticated; oldstatic10DecID01a2619a-cbd7-779f-8984-95dac347fb9b actualproviderDELIVERED, DO NOTRESEND; this is notQuizflow. Existing5fcb CI48838766731 NOWALL7SUCCESS/Pages48838763931SUCCESS afteralreadyusedONEnpmretry, no repeat reruns.

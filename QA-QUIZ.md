@@ -1,5 +1,7 @@
 # FORME v0.19.0 — Quiz и подготвен Coaching Funnel
 
+**12.12.2026 — Owner тест:** [Защитен режим през реалния Quiz](./QUIZ-OWNER-TEST.md). Отделен краткотраен test grant, без публично събиране или Dashboard admin права; production резултат се отчита само след действително подаване.
+
 ## v0.19.4 — избрана политика и проверка на изтриването
 
 Собственикът предостави Angel Yordanov / публичния privacy контакт / 90/30/30 дни. В Worker стойностите са записани и прочетени обратно като чернова; `CONTACT_ENABLED=false` и `POLICY_APPROVED=false` предотвратяват случайна активация. `OWNER_EMAIL_VERIFIED=true`, съществуващият Production Variable key/4 secrets/DB/несвързани настройки са запазени. Frontend показва избрания controller/контакт/срокове, дневния cleanup прозорец и D1 Free 7-дневните възстановими копия на BG/EN/DE, включително в OFF режим. Public contact/retention approval остават false.
