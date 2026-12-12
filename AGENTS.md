@@ -20,6 +20,11 @@
 
 - Preserve the enforced early CSP: no executable inline script/event attributes or eval/remote-script exception. Keep pwa-register.js precached and the exact versioned app URL consistent in index.html and SW ASSETS when changing the app shell. Run browser-security with CSP bypass false; loopback/LNA permissions belong only to isolated demo fixtures, never the production policy. Meta CSP does not provide frame-ancestors or server headers.
 
+## Current scope checkpoint — v0.19.6 / coherent protected Owner form
+
+- Actual signed Owner proof and ONE one-hour D1 test grant now exist (private operator records, expiry12Dec02:38:46UTC). Do not re-grant/extend/reset. User reports active Owner panel but disabled contact form. Existing public Quiz uses separate local mode; new explicit private channel preserves its fields/answers, same per-render availability for panel/form, automatic existing-grant restore on Owner reload/bfcache/verified sign-in. UI hint limited to verified public controller-contact email; backend is sole authority, exactUID/JWT/grant/contact/consent checks unchanged. Public flags stayfalse, normal users see existing flow. No CloudShell/newkey/paid service.
+- Regression preserves existing9 Owner cases and adds existing-grant reload, public Quiz beside active Owner tab -> explicit protected Submit, revocation. Test fixtures use synthetic signed JWT/RAMSQL/HTTPprovider and are NOTproduction proof. Source-only Worker modules and normalgrant/Auth/Firebase/app.js/styles.css/media/questions/engine unchanged. New shell0196/owner-UI-interface URLs force exact new assets while preserving stored user data. RealD1Quiz/outbox/Resend new message still require actual published Submit; no success claim from mocks.
+
 ## Current scope checkpoint — v0.19.5 / protected Owner test, not public launch
 
 - Owner explicitly requests protected real Quiz testing while public policy remains unaccepted. New query-selected Owner panel/three server-only paths require fresh signed Firebase identity pinned to the private supplied UID and verified exact inbox, then an operator-activated one-hour D1 test grant. No automatic grant/custom claim/Dashboard privilege. Existing public policy and admin claim/grant checks preserved. See QUIZ-OWNER-TEST.md; never publish the private UID/token/key.
