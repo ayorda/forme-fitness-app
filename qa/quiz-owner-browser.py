@@ -42,7 +42,7 @@ def finish(ctx,page,case):
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');R['csp']+=page.evaluate('window.ownerCsp||[]');R['cases'].append(case);ctx.close();OUT.write_text(json.dumps(R,ensure_ascii=False,indent=2))
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path=os.environ.get('FORME_CHROMIUM_EXECUTABLE'),headless=True,args=['--no-sandbox'])
   for language in ['bg','en','de']:
    for width in [390,1280]:
     ctx,page=setup(browser,language,width);f=fill(page);submit=f.locator('[type=submit]');assert submit.is_enabled()
