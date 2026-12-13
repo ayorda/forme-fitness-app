@@ -1,0 +1,53 @@
+# FORME Quiz — публично активиране: текстове за приемане
+
+13.12.2026 · **ЧЕРНОВА ЗА СОБСТВЕНИКА — публичното събиране е ИЗКЛЮЧЕНО.**
+
+Този документ подготвя публичното уведомление и операторските решения. Той не е публикувана правна политика, не заменя [PRIVACY.md](./PRIVACY.md) и не представлява правно одобрение. Избраните от собственика срокове 90/30/30 дни са записани като техническа чернова. `CONTACT_ENABLED`, `POLICY_APPROVED`, `EMAIL_ENABLED`, `EMAIL_POLICY_APPROVED` и frontend `contactEnabled`/`retentionApproved` остават `false` до изрично приемане и проверка на условията по-долу. Защитеният Owner тест е отделен.
+
+## Текст за контактния екран — BG
+
+**Искаш ли персонални насоки за калистеника?** Оценката ти е готова. Ако искаш личен отговор, можеш доброволно да оставиш Instagram потребителско име или имейл; първото име е по желание. Можеш да пропуснеш тази стъпка и да видиш безплатния си резултат без регистрация.
+
+Ако изпратиш заявка, Angel Yordanov (FORME; yordanovangel@web.de) ще използва предоставения канал, седемте ти отговора и резултата само за обработване на заявката и евентуален личен отговор. За съхранението и уведомлението се използват Cloudflare и Resend. Не те записваме за бюлетин или реклама. Постави отделна отметка, ако искаш да се свържем с теб, и потвърди, че си навършил/а 18 години. Полетата и отметките не са предварително избрани. Можеш да оттеглиш разрешението или да поискаш достъп, корекция или изтриване на посочения имейл; при изпратена заявка запази получената разписка.
+
+**Предложени срокове, предмет на окончателно приемане:** заявката, контактът, отговорите и резултатът — 90 дни от изпращането; отделни измервателни събития — 30 дни само при отделно разрешено измерване; минимални маркери след изтриване — 30 дни от изтриването. Ежедневното изтриване се изпълнява след срока, обичайно до още 24 часа при работещ график. Възстановими копия в Cloudflare D1 могат да останат до 7 дни; имейл копията в пощата и Resend се обработват отделно. Подробности и права: [политика за поверителност](./PRIVACY.md).
+
+## Contact-screen text — EN
+
+**Want personal calisthenics guidance?** Your assessment is complete. If you would like a personal reply, you may optionally provide an Instagram username or email address; your first name is optional. You can skip this step and view your free result without an account.
+
+If you submit a request, Angel Yordanov (FORME; yordanovangel@web.de) will use your chosen contact channel, seven answers and assessment result solely to handle your request and possibly reply personally. Cloudflare and Resend provide storage and notification services. This does not sign you up for a newsletter or advertising. Tick a separate box if you want to be contacted, and confirm that you are at least 18. Fields and boxes are not preselected. You may withdraw permission or request access, correction or deletion at the address above; keep your receipt if you submit a request.
+
+**Proposed periods, subject to final approval:** request, contact, answers and result — 90 days from submission; separate measurement events — 30 days only if measurement is separately permitted; minimal post-deletion markers — 30 days from deletion. Daily deletion runs after the period, normally within a further 24 hours while scheduling works. Recoverable Cloudflare D1 copies may remain for up to 7 days; copies in the owner's mailbox and Resend are handled separately. Details and rights: [privacy policy](./PRIVACY.md).
+
+## Text für den Kontaktbildschirm — DE
+
+**Möchtest du persönliche Calisthenics-Hilfe?** Deine Auswertung ist fertig. Für eine persönliche Antwort kannst du freiwillig deinen Instagram-Benutzernamen oder deine E-Mail-Adresse angeben; der Vorname ist optional. Du kannst diesen Schritt überspringen und dein kostenloses Ergebnis ohne Konto ansehen.
+
+Wenn du eine Anfrage sendest, verwendet Angel Yordanov (FORME; yordanovangel@web.de) deinen gewählten Kontaktweg, deine sieben Antworten und dein Ergebnis ausschließlich zur Bearbeitung deiner Anfrage und für eine mögliche persönliche Antwort. Cloudflare und Resend erbringen Dienste für Speicherung und Benachrichtigung. Du wirst dadurch nicht für einen Newsletter oder Werbung angemeldet. Setze ein eigenes Häkchen, wenn du kontaktiert werden möchtest, und bestätige, dass du mindestens 18 Jahre alt bist. Felder und Häkchen sind nicht vorausgewählt. Unter der genannten Adresse kannst du deine Einwilligung widerrufen oder Auskunft, Berichtigung oder Löschung verlangen; bewahre bei einer Anfrage die Bestätigung auf.
+
+**Vorgeschlagene Fristen, vorbehaltlich der endgültigen Freigabe:** Anfrage, Kontakt, Antworten und Ergebnis — 90 Tage ab Übermittlung; getrennte Messereignisse — 30 Tage nur bei gesondert erlaubter Messung; minimale Löschmarker — 30 Tage ab Löschung. Die tägliche Löschung erfolgt nach Ablauf der Frist, bei funktionierendem Zeitplan normalerweise innerhalb weiterer 24 Stunden. Wiederherstellbare Cloudflare-D1-Kopien können bis zu 7 Tage bestehen bleiben; Kopien im Postfach des Betreibers und bei Resend werden gesondert behandelt. Einzelheiten und Rechte: [Datenschutzerklärung](./PRIVACY.md).
+
+## Проверки и решения преди включване
+
+| Условие | Проверено / остава |
+| --- | --- |
+| Седем въпроса, доброволен контакт, Skip, 18+ и отделно съгласие | Съществуват; не се променят от тази чернова. |
+| Worker, D1, CORS и ограничения | Съществуващият Worker приема публични заявки само от точния origin `https://ayorda.github.io`; `OPTIONS` и JSON грешките са отделни. Публичните `/challenge` и `/leads` са изключени. Има лимит 20/час за доверен Cloudflare IP и 10 000/ден за съответния route, idempotent request/session и атомен D1 lead/outbox. Това не е доказателство за публичен Production тест или защита срещу разпределен спам. |
+| Отговор и известие | След D1 ACK клиентът получава разписка; Resend outbox има ограничени опити и stable ID. `sent` означава приемане от доставчика, а `delivered` изисква отделна проверка. Защитен Owner Quiz тест премина до D1 и Resend `delivered`; публичен тест не е правен. |
+| Граница за публичен email | `/challenge` и `/leads` проверяват `CONTACT_ENABLED`, но понастоящем не изискват `senderReady()` преди запис. Ако оператор включи само contact flags, заявка може да се запише без изпратено известие. **Преди активиране** е нужна отделна проверка/защита, която отказва публичен Submit при непотвърден production sender; защитеният Owner тест остава отделен. |
+| Срокове в D1 | Избрани 90/30/30 дни и ежедневен cron 02:17 UTC; purge остава спрян при `POLICY_APPROVED=false`. Нужно е наблюдение на реалното му изпълнение след включване. |
+| Restore и права | D1 Time Travel Free пази възстановими състояния до 7 дни. **Остава:** защитен траен deletion/revocation log извън възстановяваната D1, vault за ключовете, проверена процедура за restore и повторно прилагане на изтривания/отнети права; стар outbox не бива да се изпраща повторно. Реален production restore не е правен. |
+| Поща и обработващи | **Остава:** собственикът да приеме срок/изтриване за mailbox, Trash/архиви и provider copies, да прегледа действителните договори, региони и трансфери с Cloudflare/Resend. Resend Free посочва 30 дни data retention; това не изтрива пощенската кутия. |
+| Публичен изпращач | Текущият `onboarding@resend.dev` е само за тест към потвърдената собствена поща. Resend акаунтът няма потвърден домейн. За редовно публично изпращане чрез избрания Resend режим трябва домейн под контрол на собственика, потвърден в Resend, и адрес от него. Няма закупен домейн, нов ключ или активирано платено ниво. |
+| Собственик в Dashboard | Защитеният Owner тест не предоставя постоянна Dashboard роля. Нужни са отделно проверена Firebase owner самоличност, одобрен claim/частен grant и проверка на достъп/отнемане без изпращане на ключове в чата. |
+| Правно приемане | Собственикът трябва да потвърди окончателния BG/EN/DE текст, основанието за обработване на контакт и тренировъчни отговори, 90/30/30 дни и операторските процедури. Техническата чернова не е правно становище. |
+
+## Последователност след изрично одобрение
+
+1. Довърши и провери външния deletion log, vault, mailbox/provider cleanup и owner Dashboard достъпа; при нужда уточни текста за доставчиците и трансферите. Публикувай приетия BG/EN/DE текст в приложението и `PRIVACY.md` с версия на уведомлението.
+2. Потвърди собствен домейн и sender в Resend без промяна на съществуващия ключ, освен ако реалните му права не го налагат. Провери изрично че текущият ключ може да изпраща от този sender. Остани в Free квотите.
+3. Добави и тествай fail-closed публичен guard за production sender; сверѝ актуалния remote `main`, Worker bindings и D1. Активирай email/policy/contact flags само след останалите условия и проверка, че клиентският екран показва окончателния текст. Запази публичното измерване отделно изключено, ако няма самостоятелно одобрение.
+4. Изпълни един контролиран **публичен** Quiz със собствените данни на собственика през реалното приложение; провери HTTP ACK, точно един D1 lead и outbox, provider message ID и `delivered`. Повтори същия request ID само за доказване на липса на дублаж. При грешка изключи публичния флаг, без да триеш приета заявка или да изпращаш сляпо повторен имейл.
+
+**Граница на текущия етап:** няма разрешение за публично събиране; няма реален публичен Quiz → D1 → Resend тест. Отделният Owner тест остава непроменен. Защитеният Owner тест от 12.12.2026 достигна D1 и Resend `delivered`, но не изпълнява последната публична проверка.
