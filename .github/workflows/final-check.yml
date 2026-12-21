@@ -42,6 +42,7 @@ jobs:
           node --check quiz-engine.js
           node --check quiz-platform.js
           node --check quiz-owner-test.js
+          node --check quiz-coaching.js
           node --check quiz-ui.js
           node --check coach-dashboard.js
           node --check app.js
