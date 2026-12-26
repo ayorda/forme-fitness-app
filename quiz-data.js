@@ -425,10 +425,15 @@ const ROWS={
   "Explore workout",
   "Training ansehen"
  ],
- "result.planInterest": [
-  "Записан е интерес към бъдещ структуриран план; тук няма автоматично създадена индивидуална програма.",
-  "You expressed interest in a future structured plan; no individual program has been generated here.",
-  "Du hast Interesse an einem zukünftigen strukturierten Plan angegeben; hier wurde kein individueller Plan erstellt."
+ "result.nextCoach": [
+  "Избра личен треньор като следваща стъпка.",
+  "You chose personal coaching as your next step.",
+  "Du hast persönliches Coaching als nächsten Schritt gewählt."
+ ],
+ "result.nextPlan": [
+  "Избра структуриран тренировъчен план като следваща стъпка. Това е само отбелязан избор — тук няма автоматично създадена индивидуална програма.",
+  "You chose a structured training plan as your next step. This is only a noted choice — no individual program has been generated here.",
+  "Du hast einen strukturierten Trainingsplan als nächsten Schritt gewählt. Dies ist nur eine notierte Auswahl — hier wurde kein individueller Plan erstellt."
  ],
  "warning.contradictory": [
   "Някои отговори не са съгласувани. Провери ги; резултатът не определя категорично нивото или техническата ти трудност.",

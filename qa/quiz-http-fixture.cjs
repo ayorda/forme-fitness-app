@@ -7,7 +7,9 @@ if(require.main===module){
  (async()=>{
   await F.initialize();const {handle}=await import('../quiz-server/worker.mjs'),nativeFetch=global.fetch;
   let f,mode,tasks=[],requests=[],providerRequests=[],attempts=0;
-  function reset(next){f=F.fixture();mode=next;tasks=[];requests=[];providerRequests=[];attempts=0;Object.assign(f.env,{ANALYTICS_ENABLED:'false',EMAIL_ENABLED:'true',EMAIL_POLICY_APPROVED:'true',OWNER_EMAIL_VERIFIED:'true',SENDER_VERIFIED:'true',EMAIL_PROVIDER:'resend',OWNER_EMAIL:'yordanovangel@web.de',RESEND_ACCOUNT_EMAIL:'yordanovangel@web.de',RESEND_ACCOUNT_VERIFIED:'true',SENDER_EMAIL:'onboarding@resend.dev',RESEND_API_KEY:'re_fixture_private_test_only_123456789',EMAIL_DAILY_CAP:'100'});if(mode==='disabled')f.env.POLICY_APPROVED='false';if(mode==='contact_disabled')f.env.CONTACT_ENABLED='false';}
+  function reset(next){f=F.fixture();mode=next;tasks=[];requests=[];providerRequests=[];attempts=0;Object.assign(f.env,{ANALYTICS_ENABLED:'false',EMAIL_ENABLED:'true',EMAIL_POLICY_APPROVED:'true',OWNER_EMAIL_VERIFIED:'true',SENDER_VERIFIED:'true',EMAIL_PROVIDER:'resend',OWNER_EMAIL:'yordanovangel@web.de',RESEND_ACCOUNT_EMAIL:'yordanovangel@web.de',RESEND_ACCOUNT_VERIFIED:'true',SENDER_EMAIL:'coach@forme-fitness-qa.test',RESEND_SENDER_MODE:'verified_domain',RESEND_DOMAIN_VERIFIED:'true',RESEND_SENDER_DOMAIN:'forme-fitness-qa.test',RESEND_API_KEY:'re_fixture_private_test_only_123456789',EMAIL_DAILY_CAP:'100'});if(mode==='disabled')f.env.POLICY_APPROVED='false';if(mode==='contact_disabled')f.env.CONTACT_ENABLED='false';
+   // Scenario Г: the shared account-test sender must never serve the public path.
+   if(mode==='sender_account_test'){f.env.SENDER_EMAIL='onboarding@resend.dev';f.env.RESEND_SENDER_MODE='account_test';}}
   reset('success');
   const server=http.createServer(async(req,res)=>{try{
    const buffers=[];for await(const chunk of req)buffers.push(chunk);const raw=Buffer.concat(buffers).toString();

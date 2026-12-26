@@ -85,11 +85,14 @@ try:
   page=ctx.new_page();page.on('pageerror',lambda e:R['errors'].append(str(e)))
   page.goto('https://ayorda.github.io/forme-fitness-app/#quiz',wait_until='domcontentloaded');page.locator('[data-qz-action=start]').click()
   for n in range(7):page.locator('[data-qz-option="'+str(2 if n==0 else 0)+'"]').check();page.locator('[data-qz-action=next]').click()
-  f=fill(page);assert f.locator('[type=submit]').is_disabled();assert page.locator('#qz-submit-unavailable').is_visible()
+  # Applications are closed: the public quiz ends in the result, never in a
+  # blocked form; the protected owner-test entry stays visible to the owner.
+  page.locator('.qz-result').wait_for();assert page.locator('#qz-contact-form').count()==0;assert page.locator('.qz-result .qz-coaching-cta').count()==0
   saved=page.evaluate("localStorage.getItem('forme-quiz-result-v1')")
+  assert page.locator('.qz-result [data-qz-action=owner-test]').count()==1
   page.locator('[data-qz-action=owner-test]').click();page.wait_for_function("()=>document.querySelector('.qz-owner-test')?.textContent?.includes('Test access is active')")
   f=page.locator('#qz-contact-form');assert f.get_attribute('data-contact-mode')=='owner-test';assert f.locator('[type=submit]').is_enabled();assert page.locator('#qz-submit-unavailable').count()==0
-  assert f.locator('[name=email]').input_value()=='yordanovangel@web.de' and f.locator('[name=consent]').is_checked() and f.locator('[name=adult]').is_checked()
+  f.locator('[name=email]').fill('yordanovangel@web.de');f.locator('[name=consent]').check();f.locator('[name=adult]').check()
   assert page.evaluate("localStorage.getItem('forme-quiz-result-v1')")==saved
   f.locator('[type=submit]').click();page.locator('#qz-contact-success').wait_for();state=control('state');assert len(state['runs'])==1 and len(state['sends'])==1 and state['publicLeads']==0 and state['publicGrants']==0
   finish(ctx,page,{'mode':'public-quiz-explicit-owner-channel','width':390})

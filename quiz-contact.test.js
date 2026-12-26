@@ -3,6 +3,79 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 require('./quiz-data.js');require('./quiz-engine.js');require('./quiz-platform.js');
 const D=global.FORME_QUIZ_DATA,P=global.FORME_QUIZ_PLATFORM;
 const contact=(patch={})=>({firstName:'',email:'',instagram:'',method:'instagram',adult:true,consent:true,...patch});
+
+// Use the real UI modules and the saved v0.19.8 session format, without network access.
+function restoredQuiz({view='contact',language='bg',open=false,owner=false,readOnly=false,invalid=false}={}){
+ const vm=require('node:vm');
+ const key=(owner?'forme-quiz-owner-session-v1:':'forme-quiz-session-v1:')+'guest';
+ const answers={goal:'first_muscle_up',q2:1,q3:1,struggle:'pull_strength',frequency:1,equipment:['bar'],nextStep:'coaching'};
+ if(invalid)delete answers.equipment;
+ const original={id:'a'.repeat(32),step:7,version:D.VERSION,completed:true,view,answers};
+ let stored=JSON.stringify(original);
+ const events={},writes=[];
+ const page=vm.createContext({
+  URL,URLSearchParams,AbortController,crypto:crypto.webcrypto,
+  location:{hash:'#quiz',search:owner?'?owner-test=1':''},
+  addEventListener(name,fn){events[name]=fn;},
+  document:{addEventListener(){},getElementById(){return null;}},
+  sessionStorage:{
+   getItem(k){return k===key?stored:null;},
+   setItem(k,value){if(readOnly)throw Error('quota');writes.push(k);if(k===key)stored=value;}
+  }
+ });
+ for(const name of ['config','data','resources','engine','platform','coaching','owner-test','ui']){
+  const file='quiz-'+name+'.js';
+  vm.runInContext(fs.readFileSync(file,'utf8'),page,{filename:file});
+ }
+ if(open)page.FORME_QUIZ_CONFIG={...page.FORME_QUIZ_CONFIG,contactEnabled:true,retentionApproved:true};
+ const ui=page.FORME_QUIZ.create({language,catalogue:page.FORME_QUIZ_RESOURCES,
+  storage:{getItem:()=>null},content:(_type,item)=>({name:item.id}),render(){}});
+ return {html:ui.page,stored:()=>JSON.parse(stored),original,writes,
+  visit:view=>events.popstate({state:{formeQuiz:{id:original.id,step:7,view}}})};
+}
+
+test('a saved contact screen opens the free result when intake is closed and keeps all seven answers',()=>{
+ for(const language of D.languages){
+  const q=restoredQuiz({language});
+  assert.match(q.html(),/class="qz-result"/);
+  assert.doesNotMatch(q.html(),/id="qz-contact-form"|qz-coaching-cta/);
+  assert.deepEqual(q.stored(),{...q.original,view:'result'});
+  assert.equal(q.writes.length,1);
+ }
+});
+
+test('back and forward cannot revive a disabled public contact screen',()=>{
+ const q=restoredQuiz({view:'result'});
+ assert.equal(q.writes.length,0);
+ q.visit('questions');
+ assert.match(q.html(),/class="qz-options"/);
+ q.visit('contact');
+ assert.match(q.html(),/class="qz-result"/);
+ assert.doesNotMatch(q.html(),/id="qz-contact-form"/);
+ assert.deepEqual(q.stored(),q.original);
+});
+
+test('restoring an open form or a protected owner session preserves its own availability rules',()=>{
+ for(const opts of [{open:true},{owner:true}]){
+  const q=restoredQuiz(opts);
+  assert.ok(q.html().includes('data-contact-mode="'+(opts.owner?'owner-test':'public')+'"'));
+  assert.equal(q.html().includes('id="qz-submit-unavailable"'),!!opts.owner);
+  assert.equal(q.writes.length,0);
+  q.visit('contact');
+  assert.match(q.html(),/id="qz-contact-form"/);
+ }
+});
+
+test('failed session writes still allow the result and invalid answers are never migrated',()=>{
+ const denied=restoredQuiz({readOnly:true});
+ assert.match(denied.html(),/class="qz-result"/);
+ assert.deepEqual(denied.stored(),denied.original);
+ const invalid=restoredQuiz({invalid:true});
+ assert.doesNotMatch(invalid.html(),/qz-result|qz-contact-form/);
+ assert.match(invalid.html(),/data-qz-action="start"/);
+ assert.equal(invalid.writes.length,0);
+});
+
 test('approved seven questions remain exactly identical in five branches and three languages',()=>{
  const all=D.languages.flatMap(l=>D.GOALS.flatMap(g=>Array.from({length:7},(_,i)=>D.question(i+1,g,l))));
  assert.equal(all.length,105);assert.equal(D.FIELDS.length,7);assert.equal(D.question(8,'front_lever','en'),null);

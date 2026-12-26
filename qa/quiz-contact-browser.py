@@ -14,11 +14,12 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(P)));Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}/'
 fixture=r"""(()=>{let platform;window.contactFixture={requests:[]};Object.defineProperty(window,'FORME_QUIZ_PLATFORM',{get:()=>platform,set:p=>platform={...p,create:()=>({ready:true,contact:true,analytics:true,invalidate(){},async request(path,options={}){contactFixture.requests.push({path,body:structuredClone(options.body||{})});if(path==='/challenge')return{token:'fixture'};if(path==='/events')return{ok:true};if(path==='/leads')return{ok:true,receipt:'PRIVATE_CONTACT_FIXTURE'};throw Error('fixture path');}})}});})();"""
 R={'cases':[],'errors':[],'csp':[],'productionRequests':[]}
-def finish(page):
+def finish(page,q7=0):
  page.locator('[data-qz-action=start]').click()
  for n in range(7):
-  page.locator('[data-qz-option="'+str(2 if n==0 else 0)+'"]').check();page.locator('[data-qz-action=next]').click()
+  page.locator('[data-qz-option="'+str(2 if n==0 else (q7 if n==6 else 0))+'"]').check();page.locator('[data-qz-action=next]').click()
  page.locator('.qz-contact-screen').wait_for();assert page.locator('.qz-options').count()==0
+NEXT_NOTE={'plan':{'bg':'Избра структуриран тренировъчен план като следваща стъпка','en':'You chose a structured training plan as your next step','de':'Du hast einen strukturierten Trainingsplan als nächsten Schritt gewählt'},'coach':{'bg':'Избра личен треньор като следваща стъпка','en':'You chose personal coaching as your next step','de':'Du hast persönliches Coaching als nächsten Schritt gewählt'}}
 with sync_playwright() as pw:
  opts={'args':['--no-sandbox']}
  if os.environ.get('FORME_CHROMIUM_EXECUTABLE'):opts['executable_path']=os.environ['FORME_CHROMIUM_EXECUTABLE']
@@ -65,6 +66,22 @@ with sync_playwright() as pw:
       assert c['instagram']==('' if channel=='email' else 'native_contact');assert c['email']==('' if channel=='instagram' else 'contact-native@example.test')
       assert page.evaluate("!JSON.stringify(localStorage).toLowerCase().includes('native_contact')&&!JSON.stringify(sessionStorage).toLowerCase().includes('native_contact')&&!JSON.stringify(localStorage).includes('contact-native@example.test')&&!JSON.stringify(sessionStorage).includes('contact-native@example.test')")
       page.evaluate('contactFixture.requests=[]')
+     # The noted seventh answer stays honest: the free choice shows no next-step
+     # note, and plan/coach choices never claim a recorded or sent request.
+     finish(page);page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
+     free_text=page.locator('.qz-result').inner_text()
+     assert all(note not in free_text for lang_notes in NEXT_NOTE.values() for note in lang_notes.values())
+     for q7,expected,other in [(1,NEXT_NOTE['plan'],NEXT_NOTE['coach']),(2,NEXT_NOTE['coach'],NEXT_NOTE['plan'])]:
+      finish(page,q7);page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
+      text=page.locator('.qz-result').inner_text()
+      assert expected[language] in text and other[language] not in text,(language,q7)
+      assert not any(claim in text for claim in ['Заявката ти за персонално обучение е изпратена','coaching request has been submitted','Coaching-Anfrage wurde gesendet','Записан е интерес','expressed interest','Interesse angegeben'])
+      # From the result the visitor can reopen the same voluntary form with the
+      # answers and the draft preserved; no registration is required.
+      cta=page.locator('.qz-result .qz-coaching-cta');assert cta.count()==1;cta.click()
+      form=page.locator('#qz-contact-form');form.wait_for()
+      assert form.locator('[name=consent]').evaluate('n=>!n.checked') and form.locator('[name=adult]').evaluate('n=>!n.checked')
+      page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
      if width==390:page.screenshot(path=str(OUT.parent/f'contact-{language}-{theme}.png'),full_page=True)
      R['csp']+=page.evaluate('window.contactCsp||[]');R['cases'].append(dict(language=language,theme=theme,width=width,channels=['instagram','email','both'],invalidSkip=True,noMeasurementWithoutPermission=True,anonymousDeduped=True,noContactPersistence=True));ctx.close()
   assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['productionRequests'],R['productionRequests']

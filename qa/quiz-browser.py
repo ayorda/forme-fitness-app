@@ -39,13 +39,14 @@ with sync_playwright() as pw:
       assert page.locator('.qz-card .qz-book').count()==0
       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,width,'home overflow')
       page.locator('[data-qz-action=open]').click();page.locator('[data-qz-action=start]').click();assert page.locator('[data-qz-action=next]').is_disabled()
-      goal=(len(R['cases'])//2)%5
+      goal=(len(R['cases'])//2)%5;coach_case=len(R['cases'])%2==1
       for n in range(1,8):
        assert page.locator('.qz-options').count()==1
        if n==1:page.locator(f'[data-qz-option="{goal}"]').check()
        elif n==6:
         page.locator('[data-qz-option="4"]').check();assert page.locator('[data-qz-option="4"]').is_checked()
         page.locator('[data-qz-option="0"]').check();assert not page.locator('[data-qz-option="4"]').is_checked()
+       elif n==7:page.locator('[data-qz-option="'+('2' if coach_case else '1')+'"]').check()
        else:page.locator('[data-qz-option="1"]').check()
        if n==3:
         page.reload(wait_until='domcontentloaded');page.locator('[data-qz-option="1"]').wait_for();assert page.locator('[data-qz-option="1"]').is_checked()
@@ -53,24 +54,64 @@ with sync_playwright() as pw:
        if n==4:
         page.locator('[data-qz-action=home]').click();page.locator('[data-qz-action=keep]').click();assert page.locator('[data-qz-option="1"]').is_checked()
        page.locator('[data-qz-action=next]').click()
-      page.locator('.qz-contact-screen').wait_for();assert not page.locator('#qz-contact-form [name=consent]').is_checked();assert page.locator('.qz-options').count()==0
-      page.locator('#qz-contact-form [name=firstName]').fill('QA Visitor');page.locator('#qz-contact-form [name=email]').fill('qa@example.test')
-      page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();assert page.locator('#qz-contact-form').count()==0
+      page.locator('.qz-result').wait_for();assert page.locator('.qz-options').count()==0
+      # With applications closed the seventh answer leads straight to the free
+      # result: no contact screen, no disabled form, no misleading CTA.
+      assert page.locator('.qz-contact-screen').count()==0;assert page.locator('#qz-contact-form').count()==0
       section=page.locator('.qz-result .qz-coaching');assert section.count()==1
       assert section.locator('#qz-coaching-title').inner_text()=={'bg':'Твоите цели. Моят опит. Твоят напредък.','en':'Your Goals. My Experience. Your Progress.','de':'Deine Ziele. Meine Erfahrung. Dein Fortschritt.'}[language]
       assert section.locator('.qz-coaching-card').count()==6 and section.locator('.qz-coaching-audience').count()==3 and section.locator('.qz-coaching-steps li').count()==3
       assert section.locator('.qz-coaching-card').nth(0).inner_text()!=section.locator('.qz-coaching-card').nth(1).inner_text()
-      assert section.locator('.qz-coaching-cta').inner_text().strip() and section.locator('.qz-coaching-cta').is_enabled()
-      assert page.locator('.qz-result [data-qz-action=contact]').count()==1
-      section.locator('.qz-coaching-cta').click();form=page.locator('#qz-contact-form');form.wait_for()
-      assert form.count()==1 and form.locator('[name=firstName]').input_value()=='QA Visitor' and form.locator('[name=email]').input_value()=='qa@example.test'
-      assert form.locator('[type=submit]').is_disabled() and not form.locator('[name=consent]').is_checked()
-      assert form.locator('[name=instagram]').evaluate('n=>n===document.activeElement')
-      page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
+      assert section.locator('.qz-coaching-cta').count()==0 and page.locator('.qz-result [data-qz-action=contact]').count()==0
+      closed=section.locator('.qz-coaching-closed');assert closed.count()==1 and closed.is_visible()
+      assert closed.inner_text()=={'bg':'Кандидатстването за персонално обучение още не е отворено.','en':'Applications for personal coaching are not open yet.','de':'Bewerbungen für Personal Coaching sind noch nicht offen.'}[language]
+      explore=section.locator('.qz-coaching-explore');assert explore.count()==1 and explore.is_enabled()
+      # The noted seventh answer is shown honestly and never claims a recorded or sent request.
+      expected,other={'bg':('Избра личен треньор като следваща стъпка','Избра структуриран тренировъчен план като следваща стъпка'),'en':('You chose personal coaching as your next step','You chose a structured training plan as your next step'),'de':('Du hast persönliches Coaching als nächsten Schritt gewählt','Du hast einen strukturierten Trainingsplan als nächsten Schritt gewählt')}[language]
+      if not coach_case:expected,other=other,expected
+      result_text=page.locator('.qz-result').inner_text()
+      assert expected in result_text and other not in result_text,(language,coach_case)
+      assert 'Записан е интерес' not in result_text and 'expressed interest' not in result_text and 'Interesse angegeben' not in result_text
+      assert page.locator('.qz-result [data-qz-action=start]').count()==1
+      # Old installed clients may update with the closed contact screen saved.
+      if motion=='no-preference' and width in (390,1280):
+       prior=page.evaluate('''() => {
+        const key='forme-quiz-session-v1:guest';
+        const attempt=JSON.parse(sessionStorage.getItem(key));
+        attempt.view='contact';
+        delete attempt.anonymous;
+        sessionStorage.setItem(key,JSON.stringify(attempt));
+        history.replaceState({formeQuiz:{id:attempt.id,view:'contact',step:7}},'');
+        return attempt;
+       }''')
+       page.reload(wait_until='domcontentloaded')
+       page.locator('.qz-result').wait_for()
+       assert page.locator('#qz-contact-form').count()==0
+       assert page.evaluate("JSON.parse(sessionStorage.getItem('forme-quiz-session-v1:guest'))")==dict(prior,view='result')
+       assert expected in page.locator('.qz-result').inner_text()
+       page.go_back(wait_until='domcontentloaded')
+       page.locator('.qz-options').wait_for()
+       assert page.locator('[data-qz-option="'+('2' if coach_case else '1')+'"]').is_checked()
+       page.go_forward(wait_until='domcontentloaded')
+       page.locator('.qz-result').wait_for()
+       assert page.locator('#qz-contact-form').count()==0
+       assert page.evaluate("JSON.parse(sessionStorage.getItem('forme-quiz-session-v1:guest'))")==dict(prior,view='result')
+      # The coaching button must return to this result, including keyboard focus.
+      recommendations=page.locator('#qz-recommendations')
+      explore.click()
+      assert page.evaluate("location.hash==='#quiz' && document.activeElement.id==='qz-recommendations'")
+      assert recommendations.is_visible()
+      assert recommendations.evaluate("el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+      assert page.locator('.qz-resources [data-action=exercise-detail]').count()>=1
       if coaching_smoke:
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,theme,width,'coaching overflow')
        page.screenshot(path=str(OUT.parent/f'coaching-{language}-{theme}-{width}.png'),full_page=True)
-       R['cases'].append(dict(language=language,theme=theme,width=width,coaching=True,contactReopened=True));ctx.close();continue
+       R['cases'].append(dict(language=language,theme=theme,width=width,coaching=True,applicationsClosed=True));ctx.close();continue
+      # The separate catalogue shortcut is still available.
+      page.locator('.qz-result .qz-actions [data-action=nav][data-page=exercises]').click()
+      page.wait_for_url('**#exercises')
+      page.locator('.page-heading').wait_for();assert page.evaluate('location.hash')=='#exercises'
+      page.goto(base+'#quiz',wait_until='domcontentloaded');page.locator('.qz-result').wait_for()
       assert page.locator('.qz-result [data-action=exercise-detail]').count()>=1
       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,width,'result overflow')
       if width==390 and motion=='no-preference':
@@ -80,6 +121,8 @@ with sync_playwright() as pw:
        page.screenshot(path=str(OUT.parent/f'quiz-{language}-{theme}.png'),full_page=True)
       page.locator('.qz-result [data-action=exercise-detail]').first.click();page.locator('.modal .modal-close').click()
       page.locator('[data-qz-action=home]').click();page.locator('[data-qz-action=last]').click();page.locator('.qz-result').wait_for()
+      # The summary-only "last result" offers a real retake path and never a dead apply button.
+      assert page.locator('.qz-result .qz-coaching-cta').count()==0 and page.locator('.qz-result [data-qz-action=start]').count()==1
       page.goto(base+'#coach-dashboard',wait_until='domcontentloaded');page.locator('.qz-root').wait_for();assert page.locator('.qz-root table').count()==0
       page.goto(base+'#privacy',wait_until='domcontentloaded');page.locator('[data-qz-action=clear]').click()
       assert page.evaluate("localStorage.getItem('forme-quiz-result-v1')===null")
@@ -90,7 +133,7 @@ with sync_playwright() as pw:
       page.evaluate("async()=>{const r=await navigator.serviceWorker.ready;await new Promise(resolve=>{if(navigator.serviceWorker.controller)resolve();else navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});});}")
       ctx.set_offline(True);page.reload(wait_until='domcontentloaded');page.locator('[data-qz-action=open]').click();page.locator('[data-qz-action=start]').click()
       for n in range(7):page.locator('[data-qz-option="0"]').check();page.locator('[data-qz-action=next]').click()
-      page.locator('.qz-contact-screen').wait_for();page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();R['csp']+=page.evaluate('window.qzCsp||[]');R['cases'].append(dict(language=language,theme=theme,width=width,motion=motion,goal=goal,offline=True));ctx.close()
+      page.locator('.qz-result').wait_for();assert page.locator('#qz-contact-form').count()==0;R['csp']+=page.evaluate('window.qzCsp||[]');R['cases'].append(dict(language=language,theme=theme,width=width,motion=motion,goal=goal,offline=True));ctx.close()
   assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['productionRequests'],R['productionRequests']
  finally:
   browser.close();OUT.write_text(json.dumps(R,ensure_ascii=False,indent=2));
