@@ -73,11 +73,44 @@ with sync_playwright() as pw:
       assert expected in result_text and other not in result_text,(language,coach_case)
       assert 'Записан е интерес' not in result_text and 'expressed interest' not in result_text and 'Interesse angegeben' not in result_text
       assert page.locator('.qz-result [data-qz-action=start]').count()==1
+      # Old installed clients may update with the closed contact screen saved.
+      if motion=='no-preference' and width in (390,1280):
+       prior=page.evaluate('''() => {
+        const key='forme-quiz-session-v1:guest';
+        const attempt=JSON.parse(sessionStorage.getItem(key));
+        attempt.view='contact';
+        delete attempt.anonymous;
+        sessionStorage.setItem(key,JSON.stringify(attempt));
+        history.replaceState({formeQuiz:{id:attempt.id,view:'contact',step:7}},'');
+        return attempt;
+       }''')
+       page.reload(wait_until='domcontentloaded')
+       page.locator('.qz-result').wait_for()
+       assert page.locator('#qz-contact-form').count()==0
+       assert page.evaluate("JSON.parse(sessionStorage.getItem('forme-quiz-session-v1:guest'))")==dict(prior,view='result')
+       assert expected in page.locator('.qz-result').inner_text()
+       page.go_back(wait_until='domcontentloaded')
+       page.locator('.qz-options').wait_for()
+       assert page.locator('[data-qz-option="'+('2' if coach_case else '1')+'"]').is_checked()
+       page.go_forward(wait_until='domcontentloaded')
+       page.locator('.qz-result').wait_for()
+       assert page.locator('#qz-contact-form').count()==0
+       assert page.evaluate("JSON.parse(sessionStorage.getItem('forme-quiz-session-v1:guest'))")==dict(prior,view='result')
+      # The coaching button must return to this result, including keyboard focus.
+      recommendations=page.locator('#qz-recommendations')
+      explore.click()
+      assert page.evaluate("location.hash==='#quiz' && document.activeElement.id==='qz-recommendations'")
+      assert recommendations.is_visible()
+      assert recommendations.evaluate("el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+      assert page.locator('.qz-resources [data-action=exercise-detail]').count()>=1
       if coaching_smoke:
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,theme,width,'coaching overflow')
        page.screenshot(path=str(OUT.parent/f'coaching-{language}-{theme}-{width}.png'),full_page=True)
        R['cases'].append(dict(language=language,theme=theme,width=width,coaching=True,applicationsClosed=True));ctx.close();continue
-      explore.click();page.locator('.page-heading').wait_for();assert page.evaluate('location.hash')=='#exercises'
+      # The separate catalogue shortcut is still available.
+      page.locator('.qz-result .qz-actions [data-action=nav][data-page=exercises]').click()
+      page.wait_for_url('**#exercises')
+      page.locator('.page-heading').wait_for();assert page.evaluate('location.hash')=='#exercises'
       page.goto(base+'#quiz',wait_until='domcontentloaded');page.locator('.qz-result').wait_for()
       assert page.locator('.qz-result [data-action=exercise-detail]').count()>=1
       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(language,width,'result overflow')

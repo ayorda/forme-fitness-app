@@ -426,9 +426,9 @@ const ROWS={
   "Training ansehen"
  ],
  "result.nextCoach": [
-  "Избра личен треньор като следваща стъпка. Това е само отбелязан избор — заявка не е изпращана и нищо не е записано.",
-  "You chose personal coaching as your next step. This is only a noted choice — no request was sent and nothing was recorded.",
-  "Du hast persönliches Coaching als nächsten Schritt gewählt. Dies ist nur eine notierte Auswahl — keine Anfrage gesendet, nichts gespeichert."
+  "Избра личен треньор като следваща стъпка.",
+  "You chose personal coaching as your next step.",
+  "Du hast persönliches Coaching als nächsten Schritt gewählt."
  ],
  "result.nextPlan": [
   "Избра структуриран тренировъчен план като следваща стъпка. Това е само отбелязан избор — тук няма автоматично създадена индивидуална програма.",

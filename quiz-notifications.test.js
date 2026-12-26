@@ -14,6 +14,33 @@ test('lead and encrypted notification are committed together; disabled sender ne
  // saved request stays pending and no dispatch is attempted until re-enabled.
  for(const k of ['EMAIL_ENABLED','EMAIL_POLICY_APPROVED','OWNER_EMAIL_VERIFIED','SENDER_VERIFIED','EMAIL_PROVIDER','EMAIL_DAILY_CAP','RESEND_SENDER_MODE','RESEND_DOMAIN_VERIFIED','RESEND_SENDER_DOMAIN','RESEND_API_KEY'])delete f.env[k];f.env.SENDER_EMAIL='';assert.deepEqual(await N.drainNotifications(f.env),{enabled:false});assert.equal(sends,0);
  const notifications=await import('./quiz-server/notifications.mjs');assert.equal(notifications.senderReady(f.env),false);});
+test('pausing email blocks new leads but preserves pending ones when only intake stays closed',async()=>{
+ const f=F.fixture();
+ let sent=0;
+ sender(f,async()=>{sent++;return {messageId:'fixture-after-pause'};});
+ const accepted=await F.submit(f);
+ assert.equal(accepted.status,200);
+ const pending=row(f);
+ assert.equal(pending.status,'pending');
+ f.env.EMAIL_ENABLED='false';
+ assert.equal((await f.call('/challenge',{})).status,503);
+ const next={...F.payload(),requestId:'3'.repeat(32),session:'4'.repeat(32)};
+ assert.equal((await F.submit(f,next)).status,503);
+ assert.deepEqual(await N.drainNotifications(f.env),{enabled:false});
+ assert.equal(sent,0);
+ assert.equal(f.db.prepare('SELECT COUNT(*) n FROM leads').get().n,1);
+ assert.equal(f.db.prepare('SELECT COUNT(*) n FROM notification_outbox').get().n,1);
+ assert.deepEqual(row(f),pending);
+ f.env.CONTACT_ENABLED='false';
+ f.env.EMAIL_ENABLED='true';
+ assert.equal((await f.call('/challenge',{})).status,503);
+ assert.equal((await F.submit(f,next)).status,503);
+ await N.drainNotifications(f.env);
+ await N.drainNotifications(f.env);
+ assert.equal(sent,1);
+ assert.equal(row(f).status,'sent');
+ assert.equal(row(f).lead_id,accepted.body.id);
+});
 test('a failed atomic outbox insertion cannot ACK a phantom lead',async()=>{const f=F.fixture();f.db.exec("CREATE TRIGGER reject_outbox BEFORE INSERT ON notification_outbox BEGIN SELECT RAISE(ABORT,'fixture refusal'); END");assert.equal((await F.submit(f)).status,503);assert.equal(f.db.prepare('SELECT COUNT(*) n FROM leads').get().n,0);assert.equal(row(f),undefined);});
 test('concurrent same-request acceptance and repeated request produce one lead and one notification',async()=>{const f=F.fixture();const accepted=await Promise.all([F.submit(f),F.submit(f)]);assert.deepEqual(accepted.map(x=>x.status),[200,200]);assert.equal(accepted[0].body.receipt,accepted[1].body.receipt);assert.equal(f.db.prepare('SELECT COUNT(*) n FROM leads').get().n,1);assert.equal(f.db.prepare('SELECT COUNT(*) n FROM notification_outbox').get().n,1);await F.submit(f);assert.equal(f.db.prepare('SELECT COUNT(*) n FROM notification_outbox').get().n,1);});
 test('only committed lead data goes to the fixed server recipient; all seven answers are present',async()=>{const f=F.fixture(),p=F.payload();p.contact.email='';p.contact.firstName='';p.contact.method='instagram';const ack=await F.submit(f,p);let body;sender(f,async v=>{assert.equal(f.db.prepare('SELECT COUNT(*) n FROM leads').get().n,1);body=v;return{messageId:'<fixture-provider-id@example.test>'};});await N.drainNotifications(f.env);assert.equal(body.to,'owner@example.test');assert.equal(body.from,'sender@example.test');assert.match(body.subject,/^FORME Quiz — New Lead —/);assert.match(body.text,/Instagram: example_test/);assert.match(body.text,/Email: Not provided/);for(let n=1;n<=7;n++)assert.ok(body.text.includes('\n'+n+'. '));assert.ok(body.text.includes(ack.body.id));assert.doesNotMatch(body.text,/Bearer |PRIVATE_TOKEN|receipt=|token=/);assert.equal(row(f).status,'sent');assert.ok(row(f).accepted_at);assert.equal(row(f).delivered_at,null);assert.equal(row(f).provider_message_id,'<fixture-provider-id@example.test>');assert.equal(row(f).encrypted,null);});
