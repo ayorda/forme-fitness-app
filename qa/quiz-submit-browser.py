@@ -19,11 +19,11 @@ R={'scope':'isolated HTTP Worker source, not production Cloudflare','corsPreflig
 def control(path,body=None):
  request=Request(bridge+'/__fixture/'+path,data=json.dumps(body).encode() if body else None,headers={'Content-Type':'application/json'})
  with urlopen(request,timeout=10) as response:return json.load(response)
-def complete(page):
+def complete(page,expect_form=True):
  page.locator('[data-qz-action=start]').click()
  for n in range(7):
   page.locator('[data-qz-option="'+str(2 if n==0 else 0)+'"]').check();page.locator('[data-qz-action=next]').click()
- page.locator('#qz-contact-form').wait_for()
+ page.locator('#qz-contact-form').wait_for() if expect_form else page.locator('.qz-result').wait_for()
 def setup(browser,language='en',theme='dark',width=390,mode='slow'):
  control('reset',{'mode':mode});ctx=browser.new_context(viewport={'width':width,'height':844},service_workers='block');page=ctx.new_page()
  def route(request_route):
@@ -51,7 +51,7 @@ def setup(browser,language='en',theme='dark',width=390,mode='slow'):
  if mode=='timeout':page.add_init_script("(()=>{let p;Object.defineProperty(window,'FORME_QUIZ_PLATFORM',{get:()=>p,set:v=>p=Object.freeze({...v,create:(c,a)=>v.create(c,a,{timeoutMs:100})})});})();")
  page.add_init_script("localStorage.setItem('forme-language',%s);localStorage.setItem('forme-theme',JSON.stringify(%s));"%(json.dumps(language),json.dumps(theme)))
  page.on('pageerror',lambda e:R['errors'].append(str(e)))
- page.goto('https://ayorda.github.io/forme-fitness-app/#quiz',wait_until='domcontentloaded');complete(page)
+ page.goto('https://ayorda.github.io/forme-fitness-app/#quiz',wait_until='domcontentloaded');complete(page,mode!='unconfigured')
  return ctx,page
 def fill(page,channel='email'):
  f=page.locator('#qz-contact-form');f.locator('[name=email]').fill('form-qa@example.test' if channel!='instagram' else '')
@@ -102,7 +102,8 @@ try:
       page.evaluate(axe.read_text());issues=page.evaluate("async()=> (await axe.run(document.querySelector('.qz-root'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>v.id)");assert not issues,issues
      finish_case(ctx,page,dict(language=language,theme=theme,width=width,mode='success',channel=channel,invalidFields=True,doubleSubmitPrevented=True,httpAck=True,outboxProviderHTTP=True,httpStatuses=[{'path':r['path'],'method':r['method'],'status':r['status']} for r in state['requests']]))
   for language in ['bg','en','de']:
-   for mode in ['retry','disabled','contact_disabled','provider_failure','bad_ack','timeout','cors']:
+   for mode in ['retry','disabled','contact_disabled','provider_failure','bad_ack','timeout','cors','sender_account_test']:
+    if mode=='sender_account_test' and language!='bg':continue
     ctx,page=setup(browser,language,mode=mode);f=fill(page);f.locator('button[type=submit]').click()
     if mode=='provider_failure':
      page.locator('#qz-contact-success').wait_for();state=control('state');assert len(state['leads'])==1;assert len(state['providerRequests'])==1;assert state['outbox'][0]['status']=='permanent_failure';assert state['outbox'][0]['accepted_at'] is None
@@ -113,16 +114,22 @@ try:
     finish_case(ctx,page,dict(language=language,width=390,mode=mode,httpRequests=len(state['requests']),leads=len(state['leads']),providerCalls=len(state['providerRequests']),httpStatuses=[{'path':r['path'],'method':r['method'],'status':r['status']} for r in state['requests']]))
   for language in ['bg','en','de']:
    for width in [390,1280]:
-    ctx,page=setup(browser,language,width=width,mode='unconfigured');f=fill(page);assert f.locator('button[type=submit]').is_disabled();f.locator('button[type=submit]').scroll_into_view_if_needed();note=page.locator('#qz-submit-unavailable');assert note.is_visible();assert len(note.inner_text())>40
-    assert f.locator('button[type=submit]').get_attribute('aria-describedby')=='qz-submit-unavailable';state=control('state');assert not state['requests'] and not state['leads'] and not state['providerRequests']
-    page.screenshot(path=str(OUT.parent/f'submit-unavailable-{language}-{width}.png'),full_page=False);page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for()
+    ctx,page=setup(browser,language,width=width,mode='unconfigured')
+    # Scenario A: closed applications give the free result directly — no contact
+    # screen, no blocked form, no network request, closed coaching note.
+    assert page.locator('#qz-contact-form').count()==0 and page.locator('.qz-contact-screen').count()==0
+    closed=page.locator('.qz-result .qz-coaching-closed');assert closed.is_visible();assert len(closed.inner_text())>40
+    assert closed.inner_text()=={'bg':'Кандидатстването за персонално обучение още не е отворено.','en':'Applications for personal coaching are not open yet.','de':'Bewerbungen für Personal Coaching sind noch nicht offen.'}[language]
+    assert page.locator('.qz-result .qz-coaching-cta').count()==0 and page.locator('.qz-result .qz-coaching-explore').is_enabled()
+    state=control('state');assert not state['requests'] and not state['leads'] and not state['providerRequests']
+    page.screenshot(path=str(OUT.parent/f'submit-closed-{language}-{width}.png'),full_page=False)
     if width<=780:
      page.locator('#mobile-nav [data-page="more"]').click();page.locator('#app .more-item[data-page="privacy"]').click()
     else:page.locator('footer [data-page="privacy"]').click()
     panel=page.locator('.qz-privacy');panel.wait_for();copy=panel.inner_text()
     assert 'Angel Yordanov' in copy and 'yordanovangel@web.de' in copy and '90' in copy and copy.count('30')>=2 and '24' in copy
     assert {'bg':'Избрани настройки','en':'Selected settings','de':'Gewählte Einstellungen'}[language] in copy and 'privacy.selected' not in copy
-    assert not control('state')['requests'];finish_case(ctx,page,dict(language=language,width=width,mode='unconfigured',disabledReasonVisible=True,noNetworkRequest=True,freeResult=True,selectedDraftPolicyVisible=True))
+    assert not control('state')['requests'];finish_case(ctx,page,dict(language=language,width=width,mode='unconfigured',applicationsClosed=True,noNetworkRequest=True,freeResult=True,selectedDraftPolicyVisible=True))
   browser.close()
  assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['unexpectedExternal'],R['unexpectedExternal']
 finally:

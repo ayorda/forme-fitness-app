@@ -54,7 +54,7 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':390,'height':844});page=ctx.new_page();page.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('fixture denied','SecurityError');}});");page.on('pageerror',lambda e:R['errors'].append(str(e)))
   page.goto(base+'#quiz',wait_until='domcontentloaded');page.locator('[data-qz-action=start]').click()
   for n in range(7):page.locator('[data-qz-option="0"]').check();page.locator('[data-qz-action=next]').click()
-  page.locator('.qz-contact-screen').wait_for();page.locator('[data-qz-action=skip]').click();page.locator('.qz-result').wait_for();assert page.locator('.qz-root > .note[role=status]').count()==1;R['cases'].append(dict(deniedSessionStorage=True,workingResult=True));ctx.close()
+  page.locator('.qz-result').wait_for();assert page.locator('.qz-root > .note[role=status]').count()==1;assert page.locator('#qz-contact-form').count()==0;R['cases'].append(dict(deniedSessionStorage=True,workingResult=True));ctx.close()
   assert not R['errors'],R['errors'];assert not R['csp'],R['csp'];assert not R['productionRequests'],R['productionRequests']
  finally:browser.close();OUT.write_text(json.dumps(R,ensure_ascii=False,indent=2));s.shutdown()
 print(json.dumps({'cases':len(R['cases']),'errors':len(R['errors']),'csp':len(R['csp'])}))

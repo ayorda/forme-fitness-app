@@ -11,6 +11,13 @@ function resendReady(e){if(typeof e.RESEND_API_KEY!=='string'||!/^re_[A-Za-z0-9_
  const domain=e.RESEND_SENDER_DOMAIN;return mode==='verified_domain'&&e.RESEND_DOMAIN_VERIFIED==='true'&&typeof domain==='string'&&domain.length<=253&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)&&domain!=='resend.dev'&&!domain.endsWith('.resend.dev')&&email(e.SENDER_EMAIL)&&e.SENDER_EMAIL.split('@')[1].toLowerCase()===domain;
 }
 export function senderReady(e){const provider=e.EMAIL_PROVIDER==='cloudflare'?e.EMAIL&&typeof e.EMAIL.send==='function':e.EMAIL_PROVIDER==='resend'&&resendReady(e);return !!(e.POLICY_APPROVED==='true'&&e.EMAIL_ENABLED==='true'&&e.EMAIL_POLICY_APPROVED==='true'&&e.OWNER_EMAIL_VERIFIED==='true'&&e.SENDER_VERIFIED==='true'&&email(e.OWNER_EMAIL)&&email(e.SENDER_EMAIL)&&provider&&/^\d{1,3}$/.test(e.EMAIL_DAILY_CAP||'')&&Number(e.EMAIL_DAILY_CAP)>=1&&Number(e.EMAIL_DAILY_CAP)<=100);}
+// Public lead intake (/challenge, /leads) is fail-closed: a new public request
+// is only accepted when the notification can actually be dispatched. The shared
+// account-only testing sender never serves the public path — it stays reserved
+// for the protected Owner test. A production sender requires a verified owner
+// domain with a matching sender address (Resend) or the provider-native binding
+// (Cloudflare), plus a verified recipient; all general sender conditions apply.
+export function publicSenderReady(e){if(!senderReady(e))return false;if(e.EMAIL_PROVIDER!=='resend')return true;return e.RESEND_SENDER_MODE==='verified_domain'&&e.RESEND_DOMAIN_VERIFIED==='true'&&typeof e.RESEND_SENDER_DOMAIN==='string'&&email(e.SENDER_EMAIL)&&e.SENDER_EMAIL.split('@')[1].toLowerCase()===e.RESEND_SENDER_DOMAIN.toLowerCase();}
 // Resend's shared testing sender is restricted to the verified account email.
 // Keep this restriction in addition to the provider's check; never accept an API
 // URL, recipient, sender, key or idempotency key from the public contact payload.
