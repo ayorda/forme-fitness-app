@@ -127,7 +127,7 @@ try:
      page.locator('#mobile-nav [data-page="more"]').click();page.locator('#app .more-item[data-page="privacy"]').click()
     else:page.locator('footer [data-page="privacy"]').click()
     panel=page.locator('.qz-privacy');panel.wait_for();copy=panel.inner_text()
-    assert 'Angel Yordanov' in copy and 'yordanovangel@web.de' in copy and '90' in copy and copy.count('30')>=2 and '24' in copy
+    assert 'Angel Yordanov' in copy and 'coaching.angelyordanov@gmail.com' in copy and '90' in copy and copy.count('30')>=2 and '24' in copy
     assert {'bg':'Избрани настройки','en':'Selected settings','de':'Gewählte Einstellungen'}[language] in copy and 'privacy.selected' not in copy
     assert not control('state')['requests'];finish_case(ctx,page,dict(language=language,width=width,mode='unconfigured',applicationsClosed=True,noNetworkRequest=True,freeResult=True,selectedDraftPolicyVisible=True))
   browser.close()

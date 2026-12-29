@@ -313,7 +313,7 @@ const servicesText=key=>textFor('services.'+key,key);
 function servicesPage(){
  return `${pageHeading('FORME',servicesText('title'),servicesText('intro'))}<div class="privacy-page services-page"><section class="panel"><h2>${servicesText('programs')}</h2><p>${servicesText('separate')}</p><div class="services-cards">${window.FORME_SERVICES.PROGRAMS.map(id=>`<article class="panel"><p class="subtle">${servicesText('planned')}</p><h3>${servicesText(id+'.title')}</h3><p>${servicesText(id+'.focus')}</p></article>`).join('')}</div></section><section class="panel"><h2>${servicesText('coaching')}</h2><p>${servicesText('human')}</p><p>${servicesText('privacy')}</p><p class="subtle">${servicesText('unavailable')}</p></section><section class="panel"><h2>${servicesText('now')}</h2><p>${servicesText('free')}</p><div class="account-actions"><button type="button" class="btn" data-action="nav" data-page="exercises">${servicesText('exercises')}</button><button type="button" class="btn" data-action="nav" data-page="progress">${servicesText('progress')}</button><button type="button" class="btn" data-action="nav" data-page="account">${servicesText('account')}</button></div></section></div>`;
 }
-const privacyContact='yordanovangel@web.de';
+const privacyContact='coaching.angelyordanov@gmail.com';
 function privacyText(key){return textFor('privacy.'+key,key);}
 const copyText=(key,values)=>textFor('localCopies.'+key,key,values);
 function localCopiesPanel(){
