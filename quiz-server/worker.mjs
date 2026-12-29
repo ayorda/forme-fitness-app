@@ -3,6 +3,7 @@ import '../quiz-resources.js';import '../quiz-data.js';import '../quiz-engine.js
 import {hash,hmac,equal,seal,open,verifyFirebase,verifyWebhook} from './security.mjs';
 import {leadNotification,anonymousNotification,notificationMeta,notificationSummary,drainNotifications,deliveryEvents,runEmailDeliveryTest,publicSenderReady} from './notifications.mjs';
 import {handleOwnerTest,drainOwnerTests,purgeOwnerTests} from './owner-test.mjs';
+import {oauthStart,oauthCallback,oauthSendTest} from './gmail.mjs';
 const D=globalThis.FORME_QUIZ_DATA,E=globalThis.FORME_QUIZ_ENGINE,P=globalThis.FORME_QUIZ_PLATFORM;
 const ORIGIN='https://ayorda.github.io',PROJECT='forme-fitness-83c13';
 const now=()=>Math.floor(Date.now()/1000),iso=n=>new Date(n*1000).toISOString();
@@ -10,7 +11,7 @@ const run=(env,sql,...args)=>env.DB.prepare(sql).bind(...args).run();
 const first=(env,sql,...args)=>env.DB.prepare(sql).bind(...args).first();
 const all=async(env,sql,...args)=>(await env.DB.prepare(sql).bind(...args).all()).results;
 function enabled(e){return e.DB&&typeof e.CONTROLLER_NAME==='string'&&e.CONTROLLER_NAME.length>1&&typeof e.PRIVACY_CONTACT==='string'&&e.PRIVACY_CONTACT.length>3&&e.POLICY_APPROVED==='true'&&['LEAD_DAYS','EVENT_DAYS','TOMBSTONE_DAYS'].every(k=>/^\d{1,3}$/.test(e[k]||'')&&Number(e[k])>=1&&Number(e[k])<=365)&&['DATA_KEY','RECEIPT_KEY','ABUSE_KEY','CHALLENGE_KEY'].every(k=>typeof e[k]==='string'&&e[k].length>=43)&&typeof e.RETENTION_TEXT==='string'&&e.RETENTION_TEXT.length>20;}
-function reply(body,status=200,origin=''){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','Pragma':'no-cache','X-Content-Type-Options':'nosniff',...(origin===ORIGIN?{'Access-Control-Allow-Origin':ORIGIN,'Vary':'Origin'}:{})}});}
+function reply(body,status=200,origin=''){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',...(origin===ORIGIN?{'Access-Control-Allow-Origin':ORIGIN,'Vary':'Origin'}:{})}});}
 function exact(value,keys){return value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')===keys.slice().sort().join(',');}
 async function read(request,max=12000){if(Number(request.headers.get('content-length')||0)>max)throw Error('payload');if(!request.headers.get('content-type')?.startsWith('application/json'))throw Error('payload');const reader=request.body?.getReader();if(!reader)throw Error('payload');const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw Error('payload');}chunks.push(value);}const bytes=new Uint8Array(size);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}return new TextDecoder().decode(bytes);}
 async function limit(env,request,kind,max){const ip=request.headers.get('CF-Connecting-IP');if(!ip)throw Error('rate');const bucket=await hmac(env.ABUSE_KEY,kind+':'+Math.floor(now()/3600)+':'+ip);const r=await first(env,'INSERT INTO rate(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count',bucket,now()+7200);if(r.count>max)throw Error('rate');const global=await first(env,'INSERT INTO rate(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count',kind+':global:'+Math.floor(now()/86400),now()+172800);if(global.count>10000)throw Error('rate');}
@@ -45,6 +46,20 @@ async function webhook(env,request,raw){if(env.WEBHOOKS_ENABLED!=='true'||!env.C
 export async function purge(env){if(!enabled(env))return;const t=now();await env.DB.batch([env.DB.prepare('INSERT OR REPLACE INTO deleted(id,session,expires) SELECT id,session,? FROM leads WHERE created<?').bind(t+Number(env.TOMBSTONE_DAYS)*86400,t-Number(env.LEAD_DAYS)*86400),env.DB.prepare('DELETE FROM leads WHERE created<?').bind(t-Number(env.LEAD_DAYS)*86400),env.DB.prepare('DELETE FROM events WHERE at<?').bind(t-Number(env.EVENT_DAYS)*86400),env.DB.prepare('DELETE FROM deleted WHERE expires<?').bind(t),env.DB.prepare('DELETE FROM rate WHERE expires<?').bind(t),env.DB.prepare('DELETE FROM webhook_events WHERE expires<?').bind(t)]);}
 export async function handle(request,env,ctx){const origin=request.headers.get('Origin')||'',url=new URL(request.url);try{
  if(request.method==='OPTIONS')return new Response(null,{status:origin===ORIGIN?204:403,headers:{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'600','Vary':'Origin'}});
+ if(url.pathname==='/oauth/google/start'){
+  if(request.method!=='POST'||origin!==ORIGIN||url.search||url.hash)throw Error('access');
+  await limit(env,request,'oauth-start',5);if(!exact(JSON.parse(await read(request)),[]))throw Error('payload');
+  return reply(await oauthStart(env,await admin(env,request)),200,origin);
+ }
+ if(url.pathname==='/oauth/google/test'){
+  if(request.method!=='POST'||origin!==ORIGIN||url.search||url.hash)throw Error('access');
+  await limit(env,request,'oauth-test',3);if(!exact(JSON.parse(await read(request)),[]))throw Error('payload');
+  await admin(env,request);return reply(await oauthSendTest(env),200,origin);
+ }
+ if(url.pathname==='/oauth/google/callback'){
+  if(request.method!=='GET'||url.hash)throw Error('access');
+  await oauthCallback(env,url);return new Response('FORME Gmail connection saved. You may close this window.',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
+ }
  if(url.pathname.startsWith('/owner-test/')){if(request.method!=='POST'||url.search||url.hash||origin!==ORIGIN)throw Error('access');const body=JSON.parse(await read(request));return reply(await handleOwnerTest(request,env,url.pathname,body,ctx),200,origin);}
  if(!enabled(env))return reply({error:'not_enabled'},503,origin);if(request.method!=='POST'||url.search||url.hash)throw Error('payload');const path=url.pathname;if(path!=='/webhook'&&origin!==ORIGIN)throw Error('access');const raw=await read(request,path==='/webhook'?32000:12000);if(path==='/webhook')return reply(await webhook(env,request,raw));const body=JSON.parse(raw);
  if(path.startsWith('/admin/')){await limit(env,request,'admin',120);return reply(await handleAdmin(env,request,path,body),200,origin);}

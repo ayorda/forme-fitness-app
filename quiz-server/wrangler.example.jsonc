@@ -31,6 +31,16 @@
     "EMAIL_DOMAIN":"",
     "EMAIL_POLICY_APPROVED":"false",
     "EMAIL_PROVIDER":"resend",
+    // Gmail is a separate, owner-authorized provider. Keep all gates OFF until
+    // the OAuth connection, privacy process and live acceptance are complete.
+    // Add GOOGLE_OAUTH_CLIENT_SECRET and GOOGLE_OAUTH_REFRESH_TOKEN as protected
+    // Worker secrets only. The OAuth callback stores its refresh token encrypted
+    // in D1; the optional refresh-token binding can be supplied by the operator.
+    "GOOGLE_OAUTH_ENABLED":"false",
+    "GOOGLE_OAUTH_READY":"false",
+    "GOOGLE_OAUTH_CLIENT_ID":"",
+    "GOOGLE_OAUTH_REDIRECT_URI":"https://forme-quiz.yordanovangel.workers.dev/oauth/google/callback",
+    "GOOGLE_OAUTH_SENDER_EMAIL":"coaching.angelyordanov@gmail.com",
     // account_test is limited to the Resend account inbox; never a public launch approval.
     // verified_domain needs a real owner-supplied verified domain/sender.
     "RESEND_SENDER_MODE":"account_test",

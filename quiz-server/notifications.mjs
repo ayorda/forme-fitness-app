@@ -1,5 +1,6 @@
 /* Private server-only outbox. No provider credentials or recipient come from a visitor. */
 import {seal,open} from './security.mjs';
+import {gmailSenderReady,gmailMessage} from './gmail.mjs';
 const D=globalThis.FORME_QUIZ_DATA;
 const now=()=>Math.floor(Date.now()/1000),iso=t=>new Date(t*1000).toISOString();
 const email=v=>typeof v==='string'&&v.length<=254&&/^[^\s@<>\x00-\x1f\x7f]+@[^\s@<>\x00-\x1f\x7f]+\.[^\s@<>\x00-\x1f\x7f]+$/.test(v);
@@ -10,7 +11,7 @@ const run=(e,s,...a)=>e.DB.prepare(s).bind(...a).run();
 function resendReady(e){if(typeof e.RESEND_API_KEY!=='string'||!/^re_[A-Za-z0-9_-]{16,200}$/.test(e.RESEND_API_KEY))return false;const mode=e.RESEND_SENDER_MODE||'account_test';if(mode==='account_test')return e.SENDER_EMAIL==='onboarding@resend.dev'&&e.RESEND_ACCOUNT_VERIFIED==='true'&&e.RESEND_ACCOUNT_EMAIL===e.OWNER_EMAIL;
  const domain=e.RESEND_SENDER_DOMAIN;return mode==='verified_domain'&&e.RESEND_DOMAIN_VERIFIED==='true'&&typeof domain==='string'&&domain.length<=253&&/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)&&domain!=='resend.dev'&&!domain.endsWith('.resend.dev')&&email(e.SENDER_EMAIL)&&e.SENDER_EMAIL.split('@')[1].toLowerCase()===domain;
 }
-export function senderReady(e){const provider=e.EMAIL_PROVIDER==='cloudflare'?e.EMAIL&&typeof e.EMAIL.send==='function':e.EMAIL_PROVIDER==='resend'&&resendReady(e);return !!(e.POLICY_APPROVED==='true'&&e.EMAIL_ENABLED==='true'&&e.EMAIL_POLICY_APPROVED==='true'&&e.OWNER_EMAIL_VERIFIED==='true'&&e.SENDER_VERIFIED==='true'&&email(e.OWNER_EMAIL)&&email(e.SENDER_EMAIL)&&provider&&/^\d{1,3}$/.test(e.EMAIL_DAILY_CAP||'')&&Number(e.EMAIL_DAILY_CAP)>=1&&Number(e.EMAIL_DAILY_CAP)<=100);}
+export function senderReady(e){const provider=e.EMAIL_PROVIDER==='cloudflare'?e.EMAIL&&typeof e.EMAIL.send==='function':e.EMAIL_PROVIDER==='resend'?resendReady(e):e.EMAIL_PROVIDER==='gmail'&&gmailSenderReady(e);return !!(e.POLICY_APPROVED==='true'&&e.EMAIL_ENABLED==='true'&&e.EMAIL_POLICY_APPROVED==='true'&&e.OWNER_EMAIL_VERIFIED==='true'&&e.SENDER_VERIFIED==='true'&&email(e.OWNER_EMAIL)&&email(e.SENDER_EMAIL)&&provider&&/^\d{1,3}$/.test(e.EMAIL_DAILY_CAP||'')&&Number(e.EMAIL_DAILY_CAP)>=1&&Number(e.EMAIL_DAILY_CAP)<=100);}
 // Public lead intake (/challenge, /leads) is fail-closed: a new public request
 // is only accepted when the notification can actually be dispatched. The shared
 // account-only testing sender never serves the public path — it stays reserved
@@ -22,6 +23,7 @@ export function publicSenderReady(e){if(!senderReady(e))return false;if(e.EMAIL_
 // Keep this restriction in addition to the provider's check; never accept an API
 // URL, recipient, sender, key or idempotency key from the public contact payload.
 async function providerMessage(env,body,id,signal){if(env.EMAIL_PROVIDER==='cloudflare')return env.EMAIL.send({from:env.SENDER_EMAIL,to:env.OWNER_EMAIL,subject:body.subject,text:body.text});
+ if(env.EMAIL_PROVIDER==='gmail')return gmailMessage(env,body,signal);
  // Workers compatibility date 2026-12-01 rejects redirect:'error' before I/O.
  // Manual mode never follows Location; explicitly refuse every redirect below.
  const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'forme-quiz/'+id},body:JSON.stringify({from:env.SENDER_EMAIL,to:[env.OWNER_EMAIL],subject:body.subject,text:body.text}),redirect:'manual',credentials:'omit',cache:'no-store',signal});
@@ -90,7 +92,7 @@ export async function drainNotifications(env){if(!senderReady(env))return {enabl
   try{const body=await open(env.DATA_KEY,r.encrypted);const result=await Promise.race([providerMessage(env,body,r.id,controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('acceptance_unknown'));},10000);})]);
    if(typeof result?.messageId!=='string'||!result.messageId||result.messageId.length>256||/[\x00-\x1f\x7f]/.test(result.messageId))throw Error('acceptance_unknown');
    await run(env,"UPDATE notification_outbox SET status='sent',accepted_at=?,provider_message_id=?,encrypted=NULL,last_error=NULL,lease_token=NULL,lease_until=NULL,updated=? WHERE id=? AND lease_token=?",now(),result.messageId,now(),r.id,token);
-  }catch(error){const retry=['E_RATE_LIMIT_EXCEEDED','E_DAILY_LIMIT_EXCEEDED','E_RESEND_RATE_LIMIT_EXCEEDED','E_RESEND_DAILY_LIMIT_EXCEEDED'].includes(error?.code)&&r.attempts<3,known=['E_RESEND_REDIRECT_REJECTED','E_SENDER_NOT_VERIFIED','E_SENDER_DOMAIN_NOT_CONFIGURED','E_SENDER_DOMAIN_NOT_AVAILABLE','E_EMAIL_SENDING_NOT_READY','E_RECIPIENT_NOT_ALLOWED','E_RECIPIENT_PLAN_RESTRICTED','E_RECIPIENT_SUPPRESSED','E_ACCOUNT_SUSPENDED','E_RATE_LIMIT_EXCEEDED','E_DAILY_LIMIT_EXCEEDED','E_RESEND_RATE_LIMIT_EXCEEDED','E_RESEND_DAILY_LIMIT_EXCEEDED','E_RESEND_MONTHLY_LIMIT_EXCEEDED','E_RESEND_PAYLOAD_REJECTED','E_RESEND_AUTHENTICATION','E_RESEND_FORBIDDEN','E_RESEND_IDEMPOTENCY_CONFLICT'].includes(error?.code),code=known?error.code:'acceptance_unknown',delay=Math.max(r.attempts*300,Number.isFinite(error?.retryAfter)?Math.min(86400,Math.max(0,error.retryAfter)):0);
+  }catch(error){const retry=['E_RATE_LIMIT_EXCEEDED','E_DAILY_LIMIT_EXCEEDED','E_RESEND_RATE_LIMIT_EXCEEDED','E_RESEND_DAILY_LIMIT_EXCEEDED','E_GMAIL_RATE_LIMIT'].includes(error?.code)&&r.attempts<3,known=['E_GMAIL_RATE_LIMIT','E_GMAIL_REJECTED','E_GMAIL_NOT_CONNECTED','E_GMAIL_AUTHENTICATION','E_RESEND_REDIRECT_REJECTED','E_SENDER_NOT_VERIFIED','E_SENDER_DOMAIN_NOT_CONFIGURED','E_SENDER_DOMAIN_NOT_AVAILABLE','E_EMAIL_SENDING_NOT_READY','E_RECIPIENT_NOT_ALLOWED','E_RECIPIENT_PLAN_RESTRICTED','E_RECIPIENT_SUPPRESSED','E_ACCOUNT_SUSPENDED','E_RATE_LIMIT_EXCEEDED','E_DAILY_LIMIT_EXCEEDED','E_RESEND_RATE_LIMIT_EXCEEDED','E_RESEND_DAILY_LIMIT_EXCEEDED','E_RESEND_MONTHLY_LIMIT_EXCEEDED','E_RESEND_PAYLOAD_REJECTED','E_RESEND_AUTHENTICATION','E_RESEND_FORBIDDEN','E_RESEND_IDEMPOTENCY_CONFLICT'].includes(error?.code),code=known?error.code:'acceptance_unknown',delay=Math.max(r.attempts*300,Number.isFinite(error?.retryAfter)?Math.min(86400,Math.max(0,error.retryAfter)):0);
    await run(env,"UPDATE notification_outbox SET status=?,last_error=?,next_attempt=?,dispatch_started=?,encrypted=CASE WHEN ?=1 THEN encrypted ELSE NULL END,lease_token=NULL,lease_until=NULL,updated=? WHERE id=? AND lease_token=?",retry?'retryable_failure':'permanent_failure',code,now()+delay,retry?0:1,retry?1:0,now(),r.id,token);
   }finally{clearTimeout(timer);}
  }
