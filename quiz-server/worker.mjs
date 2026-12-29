@@ -3,7 +3,7 @@ import '../quiz-resources.js';import '../quiz-data.js';import '../quiz-engine.js
 import {hash,hmac,equal,seal,open,verifyFirebase,verifyWebhook} from './security.mjs';
 import {leadNotification,anonymousNotification,notificationMeta,notificationSummary,drainNotifications,deliveryEvents,runEmailDeliveryTest,publicSenderReady} from './notifications.mjs';
 import {handleOwnerTest,drainOwnerTests,purgeOwnerTests} from './owner-test.mjs';
-import {oauthStart,oauthCallback,oauthSendTest} from './gmail.mjs';
+import {oauthStart,oauthCallback,oauthSendTest,gmailConfigChecks} from './gmail.mjs';
 const D=globalThis.FORME_QUIZ_DATA,E=globalThis.FORME_QUIZ_ENGINE,P=globalThis.FORME_QUIZ_PLATFORM;
 const ORIGIN='https://ayorda.github.io',PROJECT='forme-fitness-83c13',NEW_OWNER_EMAIL='coaching.angelyordanov@gmail.com';
 const now=()=>Math.floor(Date.now()/1000),iso=n=>new Date(n*1000).toISOString();
@@ -55,6 +55,12 @@ export async function handle(request,env,ctx){const origin=request.headers.get('
   if(request.method!=='POST'||origin!==ORIGIN||url.search||url.hash)throw Error('access');
   await limit(env,request,'oauth-start',5);if(!exact(JSON.parse(await read(request)),[]))throw Error('payload');
   return reply(await oauthStart(env,await admin(env,request)),200,origin);
+ }
+ if(url.pathname==='/oauth/google/status'){
+  if(request.method!=='POST'||origin!==ORIGIN||url.search||url.hash)throw Error('access');
+  await limit(env,request,'oauth-status',5);if(!exact(JSON.parse(await read(request)),[]))throw Error('payload');
+  await admin(env,request,NEW_OWNER_EMAIL);const checks=gmailConfigChecks(env);
+  return reply({oauthStartReady:Object.values(checks).every(Boolean),checks},200,origin);
  }
  if(url.pathname==='/oauth/google/test'){
   if(request.method!=='POST'||origin!==ORIGIN||url.search||url.hash)throw Error('access');

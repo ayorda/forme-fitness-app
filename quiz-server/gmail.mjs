@@ -7,7 +7,8 @@ const now=()=>Math.floor(Date.now()/1000);
 const b64=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const random=n=>b64(crypto.getRandomValues(new Uint8Array(n)));
 const fail=()=>{throw Error('disabled');};
-export function gmailConfigured(e){return e.GOOGLE_OAUTH_ENABLED==='true'&&e.OWNER_EMAIL===RECIPIENT&&e.GOOGLE_OAUTH_REDIRECT_URI===REDIRECT&&/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(e.GOOGLE_OAUTH_CLIENT_ID||'')&&typeof e.GOOGLE_OAUTH_CLIENT_SECRET==='string'&&e.GOOGLE_OAUTH_CLIENT_SECRET.length>=12&&typeof e.DATA_KEY==='string'&&e.DATA_KEY.length>=43&&!!e.DB;}
+export function gmailConfigChecks(e){return {oauthEnabled:e.GOOGLE_OAUTH_ENABLED==='true',ownerRecipient:e.OWNER_EMAIL===RECIPIENT,redirectUri:e.GOOGLE_OAUTH_REDIRECT_URI===REDIRECT,clientIdFormat:/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(e.GOOGLE_OAUTH_CLIENT_ID||''),clientSecretPresent:typeof e.GOOGLE_OAUTH_CLIENT_SECRET==='string'&&e.GOOGLE_OAUTH_CLIENT_SECRET.length>=12,dataKeyPresent:typeof e.DATA_KEY==='string'&&e.DATA_KEY.length>=43,d1Bound:!!e.DB};}
+export function gmailConfigured(e){return Object.values(gmailConfigChecks(e)).every(Boolean);}
 export function gmailSenderReady(e){return gmailConfigured(e)&&e.GOOGLE_OAUTH_READY==='true'&&e.GOOGLE_OAUTH_SENDER_EMAIL===RECIPIENT&&e.SENDER_EMAIL===RECIPIENT;}
 async function json(response){if(response.status>=300&&response.status<400){await response.body?.cancel();throw Error('provider_redirect');}const size=Number(response.headers.get('content-length')||0);if(size>8192)throw Error('provider_response');const body=await response.text();if(body.length>8192)throw Error('provider_response');try{return JSON.parse(body);}catch{throw Error('provider_response');}}
 export async function oauthStart(e,uid){if(!gmailConfigured(e))fail();const state=random(32),verifier=random(32),challenge=await hash(verifier),expires=now()+300;
